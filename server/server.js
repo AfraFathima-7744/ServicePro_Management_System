@@ -6,6 +6,16 @@ const connectDB = require("./config/db");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 connectDB();
+require("./models/Counter");
+require("./models/Category");
+require("./models/Service");
+require("./models/ChecklistTemplate");
+require("./models/Quotation");
+require("./models/Booking");
+require("./models/Invoice");
+require("./models/Payment");
+require("./models/AuditLog");
+console.log("✔ All 9 models loaded successfully");
 
 const app = express();
 
