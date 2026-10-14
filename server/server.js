@@ -24,6 +24,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/categories", require("./routes/categoryRoutes"));
 app.use("/api/services", require("./routes/serviceRoutes"));
+app.use("/api/admin/users", require("./routes/userRoutes"));
 
 // Error handling — ALWAYS LAST
 app.use(notFound);
