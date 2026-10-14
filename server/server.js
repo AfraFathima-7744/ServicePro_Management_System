@@ -6,16 +6,6 @@ const connectDB = require("./config/db");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 connectDB();
-require("./models/Counter");
-require("./models/Category");
-require("./models/Service");
-require("./models/ChecklistTemplate");
-require("./models/Quotation");
-require("./models/Booking");
-require("./models/Invoice");
-require("./models/Payment");
-require("./models/AuditLog");
-console.log("✔ All 9 models loaded successfully");
 
 const app = express();
 
@@ -30,6 +20,12 @@ app.get("/api/health", (req, res) => {
   res.json({ success: true, message: "ServicePro API is running" });
 });
 
+// Routes — MUST come before notFound/errorHandler
+app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/categories", require("./routes/categoryRoutes"));
+app.use("/api/services", require("./routes/serviceRoutes"));
+
+// Error handling — ALWAYS LAST
 app.use(notFound);
 app.use(errorHandler);
 
