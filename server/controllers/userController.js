@@ -3,7 +3,7 @@ const User = require("../models/User");
 const asyncHandler = require("../utils/asyncHandler");
 const logAction = require("../utils/logAction");
 
-// @route GET /api/admin/users?role=employee
+// @route GET /api/admin/users?role=employee&search=xxx
 const getUsers = asyncHandler(async (req, res) => {
   const { role, search } = req.query;
   const filter = {};
@@ -73,8 +73,30 @@ const createEmployee = asyncHandler(async (req, res) => {
       lastName: employee.lastName,
       email: employee.email,
       role: employee.role,
+      skills: employee.skills,
     },
   });
+});
+
+// @route PATCH /api/admin/users/:id/skills
+const updateEmployeeSkills = asyncHandler(async (req, res) => {
+  const { skills } = req.body;
+
+  if (!Array.isArray(skills)) {
+    res.status(400);
+    throw new Error("Skills must be an array of strings.");
+  }
+
+  const user = await User.findById(req.params.id);
+  if (!user || user.role !== "employee") {
+    res.status(404);
+    throw new Error("Employee not found");
+  }
+
+  user.skills = skills;
+  await user.save();
+
+  res.json({ success: true, data: { id: user._id, skills: user.skills } });
 });
 
 // @route PATCH /api/admin/users/:id/status
@@ -101,4 +123,4 @@ const toggleUserStatus = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { id: user._id, isActive: user.isActive } });
 });
 
-module.exports = { getUsers, getUserById, createEmployee, toggleUserStatus };
+module.exports = { getUsers, getUserById, createEmployee, updateEmployeeSkills, toggleUserStatus };

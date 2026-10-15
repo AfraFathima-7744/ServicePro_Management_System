@@ -34,6 +34,10 @@ const userSchema = new mongoose.Schema(
       enum: ["customer", "employee", "admin"],
       default: "customer",
     },
+    skills: {
+      type: [String],
+      default: [],
+    },
     isActive: {
       type: Boolean,
       default: true,
@@ -42,4 +46,6 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model("User", userSchema);
+const User = mongoose.model("User", userSchema);
+
+module.exports = User;
