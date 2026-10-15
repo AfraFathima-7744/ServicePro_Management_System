@@ -26,6 +26,7 @@ app.use("/api/categories", require("./routes/categoryRoutes"));
 app.use("/api/services", require("./routes/serviceRoutes"));
 app.use("/api/admin/users", require("./routes/userRoutes"));
 app.use("/api/admin/users", require("./routes/userRoutes"));
+app.use("/api/admin/checklist-templates", require("./routes/checklistTemplateRoutes"));
 
 // Error handling — ALWAYS LAST
 app.use(notFound);
