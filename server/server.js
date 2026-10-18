@@ -28,6 +28,10 @@ app.use("/api/admin/users", require("./routes/userRoutes"));
 app.use("/api/admin/users", require("./routes/userRoutes"));
 app.use("/api/admin/checklist-templates", require("./routes/checklistTemplateRoutes"));
 app.use("/api/admin/audit-logs", require("./routes/auditLogRoutes"));
+app.use("/api/admin/requests", require("./routes/requestRoutes"));
+app.use("/api/admin/quotations", require("./routes/quotationRoutes"));
+
+
 
 // Error handling — ALWAYS LAST
 app.use(notFound);
@@ -37,3 +41,8 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
 });
+
+const expireOldQuotes = require("./utils/expireQuotes");
+// ...after connectDB();
+setInterval(expireOldQuotes, 60 * 60 * 1000); // every hour
+expireOldQuotes(); // also run once on startup
