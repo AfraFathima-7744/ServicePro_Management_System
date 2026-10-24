@@ -31,6 +31,7 @@ app.use("/api/admin/audit-logs", require("./routes/auditLogRoutes"));
 app.use("/api/admin/requests", require("./routes/requestRoutes"));
 app.use("/api/admin/quotations", require("./routes/quotationRoutes"));
 app.use("/api/admin/bookings", require("./routes/bookingRoutes"));
+app.use("/api/admin/invoices", require("./routes/invoiceRoutes"));
 
 
 
