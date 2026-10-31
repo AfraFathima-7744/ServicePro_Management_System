@@ -1,17 +1,16 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { LogOut, Package, Users } from "lucide-react";
+import { ClipboardList, LogOut, Package, Users } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import Button from "../ui/Button";
 import Logo from "../branding/Logo";
 
-const comingSoon = [
-  "SOP Templates",
-  "Requests",
-  "Quotations",
-  "Bookings",
-  "Invoices",
-  "Reports",
+const navItems = [
+  { to: "/admin/catalog", label: "Catalog", icon: Package },
+  { to: "/admin/users", label: "Users", icon: Users },
+  { to: "/admin/sop-templates", label: "SOP Templates", icon: ClipboardList },
 ];
+
+const comingSoon = ["Requests", "Quotations", "Bookings", "Invoices", "Reports"];
 
 const AdminLayout = () => {
   const { user, logout } = useAuth();
@@ -30,33 +29,22 @@ const AdminLayout = () => {
         </div>
 
         <nav className="flex-1 space-y-1 px-3 py-4">
-          <NavLink
-            to="/admin/catalog"
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                isActive
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
-              }`
-            }
-          >
-            <Package className="h-4 w-4" />
-            Catalog
-          </NavLink>
-
-                    <NavLink
-            to="/admin/users"
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                isActive
-                  ? "bg-blue-600 text-white"
-                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
-              }`
-            }
-          >
-            <Users className="h-4 w-4" />
-            Users
-          </NavLink>
+          {navItems.map(({ to, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-blue-600 text-white"
+                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                }`
+              }
+            >
+              <Icon className="h-4 w-4" />
+              {label}
+            </NavLink>
+          ))}
 
           <p className="px-3 pb-1 pt-5 text-xs font-semibold uppercase tracking-wider text-slate-500">
             Coming soon
@@ -88,6 +76,23 @@ const AdminLayout = () => {
             Logout
           </Button>
         </header>
+
+        <nav className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 md:hidden">
+          {navItems.map(({ to, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                `flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  isActive ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"
+                }`
+              }
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
 
         <main className="flex-1 p-4 sm:p-8">
           <Outlet />
