@@ -1,11 +1,10 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { LogOut, Package } from "lucide-react";
+import { LogOut, Package, Users } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import Button from "../ui/Button";
 import Logo from "../branding/Logo";
 
 const comingSoon = [
-  "Users",
   "SOP Templates",
   "Requests",
   "Quotations",
@@ -43,6 +42,20 @@ const AdminLayout = () => {
           >
             <Package className="h-4 w-4" />
             Catalog
+          </NavLink>
+
+                    <NavLink
+            to="/admin/users"
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                isActive
+                  ? "bg-blue-600 text-white"
+                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
+              }`
+            }
+          >
+            <Users className="h-4 w-4" />
+            Users
           </NavLink>
 
           <p className="px-3 pb-1 pt-5 text-xs font-semibold uppercase tracking-wider text-slate-500">

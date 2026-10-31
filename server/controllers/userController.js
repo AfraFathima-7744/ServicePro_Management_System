@@ -34,6 +34,15 @@ const getUserById = asyncHandler(async (req, res) => {
 const createEmployee = asyncHandler(async (req, res) => {
   const { firstName, lastName, email, phone, password, skills } = req.body;
 
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+    res.status(400);
+    throw new Error("Please enter a valid email address.");
+  }
+  if (String(password).length < 6) {
+    res.status(400);
+    throw new Error("Password must be at least 6 characters.");
+  }
+
   if (!firstName || !lastName || !email || !password) {
     res.status(400);
     throw new Error("First name, last name, email and password are required.");
@@ -105,6 +114,11 @@ const toggleUserStatus = asyncHandler(async (req, res) => {
   if (!user) {
     res.status(404);
     throw new Error("User not found");
+  }
+
+    if (user.role === "admin") {
+    res.status(400);
+    throw new Error("Admin accounts cannot be deactivated.");
   }
 
   const oldStatus = user.isActive;
