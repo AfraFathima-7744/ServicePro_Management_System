@@ -1,16 +1,20 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { ClipboardList, LogOut, Package, Users } from "lucide-react";
+import { CalendarDays, ClipboardList, FileText, Inbox, LogOut, Package, Users } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import Button from "../ui/Button";
 import Logo from "../branding/Logo";
+
 
 const navItems = [
   { to: "/admin/catalog", label: "Catalog", icon: Package },
   { to: "/admin/users", label: "Users", icon: Users },
   { to: "/admin/sop-templates", label: "SOP Templates", icon: ClipboardList },
+  { to: "/admin/requests", label: "Requests", icon: Inbox },
+  { to: "/admin/quotations", label: "Quotations", icon: FileText },
+  { to: "/admin/bookings", label: "Bookings", icon: CalendarDays },
 ];
 
-const comingSoon = ["Requests", "Quotations", "Bookings", "Invoices", "Reports"];
+const comingSoon = ["Invoices", "Reports"];
 
 const AdminLayout = () => {
   const { user, logout } = useAuth();

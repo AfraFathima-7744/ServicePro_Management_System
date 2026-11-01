@@ -13,7 +13,7 @@ const quoteItemSchema = new mongoose.Schema(
 const quotationSchema = new mongoose.Schema(
   {
     quoteId: { type: String, required: true, unique: true },
-    request: { type: mongoose.Schema.Types.ObjectId, required: true },
+    request: { type: mongoose.Schema.Types.ObjectId, ref: "ServiceRequest", required: true },
     items: [quoteItemSchema],
     discountPercent: { type: Number, default: 0, min: 0, max: 100 },
     taxPercent: { type: Number, default: 0, min: 0 },

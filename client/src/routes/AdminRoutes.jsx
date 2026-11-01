@@ -3,6 +3,10 @@ import AdminLayout from "../components/layout/AdminLayout";
 import Catalog from "../pages/admin/Catalog";
 import UserManagement from "../pages/admin/Users";
 import ChecklistTemplates from "../pages/admin/ChecklistTemplates";
+import RequestReview from "../pages/admin/RequestReview";
+import QuotationList from "../pages/admin/QuotationList";
+import QuotationBuilder from "../pages/admin/QuotationBuilder";
+import BookingCalendar from "../pages/admin/BookingCalendar";
 
 const AdminRoutes = () => (
   <Routes>
@@ -11,6 +15,15 @@ const AdminRoutes = () => (
       <Route path="catalog" element={<Catalog />} />
       <Route path="users" element={<UserManagement />} />
       <Route path="sop-templates" element={<ChecklistTemplates />} />
+      <Route path="requests" element={<RequestReview />} />
+      <Route path="quotations" element={<QuotationList />} />
+      <Route path="quotations/new" element={<QuotationBuilder />} />
+      <Route path="quotations/:id/edit" element={<QuotationBuilder />} />
+      <Route path="bookings" element={<BookingCalendar />} />
+      <Route
+        path="*"
+        element={<p className="text-sm text-slate-500">This page does not exist.</p>}
+      />
     </Route>
   </Routes>
 );

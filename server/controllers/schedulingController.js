@@ -1,35 +1,62 @@
 const Booking = require("../models/Booking");
 const User = require("../models/User");
 const ChecklistTemplate = require("../models/ChecklistTemplate");
-const Service = require("../models/Service");
-const Quotation = require("../models/Quotation");
-const ServiceRequest = require("../models/ServiceRequest");
 const asyncHandler = require("../utils/asyncHandler");
 const logAction = require("../utils/logAction");
+const { findConflict, getServiceForBooking, missingSkills } = require("../services/bookingRules");
+
+const fail = (res, code, message) => {
+  res.status(code);
+  throw new Error(message);
+};
+
+const formatSlot = (b) =>
+  `${new Date(b.scheduledStart).toLocaleString()} to ${new Date(b.scheduledEnd).toLocaleString()}`;
 
 // @route PATCH /api/admin/bookings/:id/schedule
 const scheduleBooking = asyncHandler(async (req, res) => {
-  const { scheduledStart, scheduledEnd } = req.body;
+  const start = new Date(req.body.scheduledStart);
+  const end = new Date(req.body.scheduledEnd);
 
-  if (!scheduledStart || !scheduledEnd) {
-    res.status(400);
-    throw new Error("scheduledStart and scheduledEnd are required.");
-  }
-  if (new Date(scheduledEnd) <= new Date(scheduledStart)) {
-    res.status(400);
-    throw new Error("scheduledEnd must be after scheduledStart.");
-  }
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()))
+    fail(res, 400, "scheduledStart and scheduledEnd are required.");
+  if (end <= start) fail(res, 400, "The end time must be after the start time.");
+  if (start < new Date()) fail(res, 400, "The booking must start in the future.");
 
   const booking = await Booking.findById(req.params.id);
-  if (!booking) {
-    res.status(404);
-    throw new Error("Booking not found");
+  if (!booking) fail(res, 404, "Booking not found");
+
+  if (["In Progress", "Completed", "Cancelled"].includes(booking.status)) {
+    fail(res, 400, `A booking that is "${booking.status}" cannot be rescheduled.`);
   }
 
-  booking.scheduledStart = scheduledStart;
-  booking.scheduledEnd = scheduledEnd;
-  if (booking.status === "Pending") booking.status = "Confirmed";
+  if (booking.employee) {
+    const conflict = await findConflict(booking.employee, booking._id, start, end);
+    if (conflict) {
+      fail(
+        res,
+        409,
+        `Conflict: the assigned employee is already booked (${conflict.bookingId}) from ${formatSlot(conflict)}.`
+      );
+    }
+  }
+
+  const wasPending = booking.status === "Pending";
+  const oldValue = wasPending ? "Unscheduled" : formatSlot(booking);
+
+  booking.scheduledStart = start;
+  booking.scheduledEnd = end;
+  if (wasPending) booking.status = "Confirmed";
   await booking.save();
+
+  await logAction({
+    user: req.user._id,
+    module: "Bookings",
+    recordId: booking.bookingId,
+    action: wasPending ? "Scheduled" : "Rescheduled",
+    oldValue,
+    newValue: formatSlot(booking),
+  });
 
   res.json({ success: true, data: booking });
 });
@@ -37,54 +64,39 @@ const scheduleBooking = asyncHandler(async (req, res) => {
 // @route PATCH /api/admin/bookings/:id/assign
 const assignEmployee = asyncHandler(async (req, res) => {
   const { employeeId } = req.body;
-
-  if (!employeeId) {
-    res.status(400);
-    throw new Error("employeeId is required.");
-  }
+  if (!employeeId) fail(res, 400, "employeeId is required.");
 
   const booking = await Booking.findById(req.params.id);
-  if (!booking) {
-    res.status(404);
-    throw new Error("Booking not found");
-  }
-  if (!booking.scheduledStart || !booking.scheduledEnd) {
-    res.status(400);
-    throw new Error("Schedule the booking (set date/time) before assigning an employee.");
-  }
+  if (!booking) fail(res, 404, "Booking not found");
 
-  const employee = await User.findById(employeeId);
-  if (!employee || employee.role !== "employee") {
-    res.status(404);
-    throw new Error("Employee not found");
-  }
-  if (!employee.isActive) {
-    res.status(400);
-    throw new Error("Cannot assign a deactivated employee.");
-  }
-
-  // --- CONFLICT DETECTION ---
-  // Find any OTHER booking for this same employee where time ranges overlap.
-  const conflict = await Booking.findOne({
-    _id: { $ne: booking._id },
-    employee: employeeId,
-    status: { $in: ["Confirmed", "Assigned", "In Progress"] },
-    scheduledStart: { $lt: booking.scheduledEnd },
-    scheduledEnd: { $gt: booking.scheduledStart },
-  });
-
-  if (conflict) {
-    res.status(409);
-    throw new Error(
-      `Conflict: this employee is already booked (${conflict.bookingId}) from ${new Date(conflict.scheduledStart).toLocaleString()} to ${new Date(conflict.scheduledEnd).toLocaleString()}.`
+  if (booking.status !== "Confirmed") {
+    fail(
+      res,
+      400,
+      booking.status === "Pending"
+        ? "Schedule the booking (set date and time) before assigning an employee."
+        : `Cannot assign an employee to a booking that is "${booking.status}". Use reassign for assigned bookings.`
     );
   }
 
-  // --- COPY SOP TASKS FROM THE CHECKLIST TEMPLATE ---
-  const quotation = await Quotation.findById(booking.quotation);
-  const serviceRequest = await ServiceRequest.findById(quotation.request);
-  const service = await Service.findById(serviceRequest.service);
-  const template = await ChecklistTemplate.findOne({ category: service.category });
+  const employee = await User.findById(employeeId);
+  if (!employee || employee.role !== "employee") fail(res, 404, "Employee not found");
+  if (!employee.isActive) fail(res, 400, "Cannot assign a deactivated employee.");
+
+  const service = await getServiceForBooking(booking);
+  const missing = missingSkills(service, employee);
+  if (missing.length) fail(res, 400, `This employee is missing required skills: ${missing.join(", ")}.`);
+
+  const conflict = await findConflict(employeeId, booking._id, booking.scheduledStart, booking.scheduledEnd);
+  if (conflict) {
+    fail(
+      res,
+      409,
+      `Conflict: this employee is already booked (${conflict.bookingId}) from ${formatSlot(conflict)}.`
+    );
+  }
+
+  const template = service ? await ChecklistTemplate.findOne({ category: service.category }) : null;
 
   booking.employee = employeeId;
   booking.status = "Assigned";
@@ -106,7 +118,13 @@ const assignEmployee = asyncHandler(async (req, res) => {
     newValue: `${employee.firstName} ${employee.lastName}`,
   });
 
-  res.json({ success: true, data: booking });
+  res.json({
+    success: true,
+    data: booking,
+    warning: template
+      ? undefined
+      : "No SOP checklist exists for this service category, so the employee will have no checklist tasks.",
+  });
 });
 
 module.exports = { scheduleBooking, assignEmployee };

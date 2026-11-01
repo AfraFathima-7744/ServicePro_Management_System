@@ -43,6 +43,11 @@ const updateRequestStatus = asyncHandler(async (req, res) => {
   if (!request) {
     res.status(404);
     throw new Error("Request not found");
+
+      if (status === "cancelled" && !String(cancellationReason || "").trim()) {
+    res.status(400);
+    throw new Error("Please provide a cancellation reason.");
+  }
   }
 
   const allowed = ALLOWED_TRANSITIONS[request.status] || [];

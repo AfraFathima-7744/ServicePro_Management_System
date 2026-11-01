@@ -1,3 +1,5 @@
+import api from "../services/api";
+
 export const parseSkills = (text) => {
   const seen = new Set();
   return String(text || "")
@@ -23,3 +25,137 @@ export const formatDate = (value) =>
         year: "numeric",
       })
     : "—";
+
+    export const REQUEST_STATUS = {
+  submitted: { label: "Submitted", cls: "bg-blue-100 text-blue-700" },
+  under_review: { label: "Under review", cls: "bg-amber-100 text-amber-700" },
+  quotation_sent: { label: "Quotation sent", cls: "bg-violet-100 text-violet-700" },
+  accepted: { label: "Accepted", cls: "bg-green-100 text-green-700" },
+  booking_confirmed: { label: "Booking confirmed", cls: "bg-cyan-100 text-cyan-700" },
+  in_progress: { label: "In progress", cls: "bg-orange-100 text-orange-700" },
+  completed: { label: "Completed", cls: "bg-emerald-100 text-emerald-800" },
+  cancelled: { label: "Cancelled", cls: "bg-red-100 text-red-700" },
+};
+
+export const REQUEST_STEPS = [
+  "submitted",
+  "under_review",
+  "quotation_sent",
+  "accepted",
+  "booking_confirmed",
+  "in_progress",
+  "completed",
+];
+
+export const requestLabel = (r) =>
+  r.requestId || `#${String(r._id).slice(-6).toUpperCase()}`;
+
+const API_ORIGIN = (api.defaults.baseURL || "").replace(/\/api\/?$/, "");
+
+export const imageSrc = (path) =>
+  /^(https?:|data:)/.test(path) ? path : `${API_ORIGIN}/${String(path).replace(/^\/+/, "")}`;
+
+// Change the label if your client uses a different currency
+export const CURRENCY = "LKR";
+
+export const formatAmount = (n) =>
+  Number(n || 0).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+export const money = (n) => `${CURRENCY} ${formatAmount(n)}`;
+
+// Same formula the server uses for quotation totals
+export const calcTotals = ({ items = [], discountPercent = 0, taxPercent = 0 } = {}) => {
+  const subtotal = items.reduce(
+    (sum, i) => sum + (Number(i.qty) || 0) * (Number(i.unitPrice) || 0),
+    0
+  );
+  const discountAmount = (subtotal * (Number(discountPercent) || 0)) / 100;
+  const taxAmount = ((subtotal - discountAmount) * (Number(taxPercent) || 0)) / 100;
+  return { subtotal, discountAmount, taxAmount, total: subtotal - discountAmount + taxAmount };
+};
+
+export const QUOTE_STATUS = {
+  Draft: "bg-slate-100 text-slate-700",
+  Sent: "bg-blue-100 text-blue-700",
+  Accepted: "bg-green-100 text-green-700",
+  Rejected: "bg-red-100 text-red-700",
+  Expired: "bg-amber-100 text-amber-700",
+};
+
+export const customerName = (request) =>
+  request?.customer
+    ? `${request.customer.firstName} ${request.customer.lastName}`
+    : "Deleted user";
+
+const pad = (n) => String(n).padStart(2, "0");
+
+export const toDateInput = (date) => {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+export const addDays = (days) => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d;
+};
+
+export const BOOKING_STATUS = {
+  Pending: { label: "Needs scheduling", cls: "bg-slate-100 text-slate-700" },
+  Confirmed: { label: "Scheduled", cls: "bg-blue-100 text-blue-700" },
+  Assigned: { label: "Assigned", cls: "bg-violet-100 text-violet-700" },
+  "In Progress": { label: "In progress", cls: "bg-orange-100 text-orange-700" },
+  Completed: { label: "Completed", cls: "bg-green-100 text-green-700" },
+  Cancelled: { label: "Cancelled", cls: "bg-red-100 text-red-700" },
+};
+
+export const BUSY_STATUSES = ["Confirmed", "Assigned", "In Progress"];
+
+export const dayKey = (date) => toDateInput(date);
+
+export const formatTime = (date) =>
+  new Date(date).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+export const toTimeInput = (date) => {
+  const d = new Date(date);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+export const combineDateTime = (dateStr, timeStr) => new Date(`${dateStr}T${timeStr}:00`);
+
+export const parseTimeText = (text) => {
+  const m = String(text || "").match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i);
+  if (!m) return "09:00";
+  let h = Number(m[1]);
+  const ap = m[3]?.toLowerCase();
+  if (ap === "pm" && h < 12) h += 12;
+  if (ap === "am" && h === 12) h = 0;
+  if (h > 23) return "09:00";
+  return `${pad(h)}:${m[2]}`;
+};
+
+export const addHoursToTime = (timeStr, hours) => {
+  const [h, m] = timeStr.split(":").map(Number);
+  const total = Math.min(h * 60 + m + Math.round(Number(hours || 1) * 60), 23 * 60 + 59);
+  return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
+};
+
+export const bookingRequest = (booking) => booking?.quotation?.request || null;
+
+export const findEmployeeConflict = (bookings, employeeId, bookingId, start, end) =>
+  bookings.find(
+    (b) =>
+      b._id !== bookingId &&
+      b.employee?._id === employeeId &&
+      BUSY_STATUSES.includes(b.status) &&
+      new Date(b.scheduledStart) < new Date(end) &&
+      new Date(b.scheduledEnd) > new Date(start)
+  ) || null;
+
+export const missingSkills = (service, employee) => {
+  const have = new Set((employee.skills || []).map((s) => String(s).toLowerCase()));
+  return (service?.requiredSkills || []).filter((s) => !have.has(String(s).toLowerCase()));
+};

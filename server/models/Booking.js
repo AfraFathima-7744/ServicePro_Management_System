@@ -25,10 +25,10 @@ const bookingSchema = new mongoose.Schema(
     quotation: { type: mongoose.Schema.Types.ObjectId, ref: "Quotation", required: true },
     scheduledStart: { type: Date, required: true },
     scheduledEnd: { type: Date, required: true },
-    employee: { type: mongoose.Schema.Types.ObjectId, default: null },
+        employee: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
     status: {
       type: String,
-      enum: ["Pending", "Confirmed", "Assigned", "In Progress", "Completed"],
+      enum: ["Pending", "Confirmed", "Assigned", "In Progress", "Completed", "Cancelled"],
       default: "Pending",
     },
     tasks: [bookingTaskSchema],
