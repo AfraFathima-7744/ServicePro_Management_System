@@ -7,7 +7,12 @@ const ServiceRequest = require("../models/ServiceRequest");
 (async () => {
   await mongoose.connect(process.env.MONGO_URI);
 
-  const customer = await User.findOne({ role: "customer" });
+  /// const customer = await User.findOne({ role: "customer" });
+
+    const email = process.argv[2];
+  const customer = await User.findOne(
+    email ? { email: email.toLowerCase(), role: "customer" } : { role: "customer" }
+  );
   const service = await Service.findOne({
     status: "Active",
     basePrice: { $exists: true },

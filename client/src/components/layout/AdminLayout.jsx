@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { CalendarDays, ClipboardList, FileText, Inbox, LogOut, Package, Users } from "lucide-react";
+import { CalendarDays, ClipboardList, FileText, Inbox, LogOut, Package, Receipt, Users } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import Button from "../ui/Button";
 import Logo from "../branding/Logo";
@@ -12,9 +12,10 @@ const navItems = [
   { to: "/admin/requests", label: "Requests", icon: Inbox },
   { to: "/admin/quotations", label: "Quotations", icon: FileText },
   { to: "/admin/bookings", label: "Bookings", icon: CalendarDays },
+  { to: "/admin/invoices", label: "Invoices", icon: Receipt },
 ];
 
-const comingSoon = ["Invoices", "Reports"];
+const comingSoon = ["Reports"];
 
 const AdminLayout = () => {
   const { user, logout } = useAuth();

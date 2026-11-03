@@ -159,3 +159,20 @@ export const missingSkills = (service, employee) => {
   const have = new Set((employee.skills || []).map((s) => String(s).toLowerCase()));
   return (service?.requiredSkills || []).filter((s) => !have.has(String(s).toLowerCase()));
 };
+
+export const INVOICE_STATUS = {
+  Unpaid: "bg-amber-100 text-amber-700",
+  "Partially Paid": "bg-blue-100 text-blue-700",
+  Paid: "bg-green-100 text-green-700", 
+};
+
+export const PAYMENT_METHODS = ["Cash", "Bank Transfer", "Card Reference"];
+
+export const isOverdue = (invoice) => {
+  if(invoice.status === "Paid") return false;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return new Date(invoice.dueDate) < today;
+};
+
+export const invoiceRequest = (invoice) => invoice?.booking?.quotation?.request || null;
