@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import AdminLayout from "../components/layout/AdminLayout";
+import AdminDashboard from "../pages/admin/AdminDashboard";
 import Catalog from "../pages/admin/Catalog";
 import UserManagement from "../pages/admin/Users";
 import ChecklistTemplates from "../pages/admin/ChecklistTemplates";
@@ -12,7 +13,8 @@ import InvoiceList from "../pages/admin/InvoiceList";
 const AdminRoutes = () => (
   <Routes>
     <Route element={<AdminLayout />}>
-      <Route index element={<Navigate to="catalog" replace />} />
+      <Route index element={<Navigate to="dashboard" replace />} />
+      <Route path="dashboard" element={<AdminDashboard />} />
       <Route path="catalog" element={<Catalog />} />
       <Route path="users" element={<UserManagement />} />
       <Route path="sop-templates" element={<ChecklistTemplates />} />

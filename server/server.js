@@ -34,6 +34,7 @@ app.use("/api/admin/bookings", require("./routes/bookingRoutes"));
 app.use("/api/admin/invoices", require("./routes/invoiceRoutes"));
 app.use("/api/bookings", require("./routes/customerBookingRoutes"));
 app.use("/api/invoices", require("./routes/customerInvoiceRoutes"));
+app.use("/api/admin/reports", require("./routes/reportRoutes"));
 
 
 

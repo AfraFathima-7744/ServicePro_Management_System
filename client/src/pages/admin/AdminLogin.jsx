@@ -21,7 +21,7 @@ const AdminLogin = () => {
   const [submitting, setSubmitting] = useState(false);
 
   if (!loading && user?.role === "admin") {
-    return <Navigate to="/admin/catalog" replace />;
+    return <Navigate to="/admin/dashboard" replace />;
   }
 
   const handleSubmit = async (e) => {
@@ -35,7 +35,7 @@ const AdminLogin = () => {
         return;
       }
       toast.success("Welcome back!");
-      navigate("/admin/catalog", { replace: true });
+      navigate("/admin/dashboard", { replace: true });
     } catch (err) {
       toast.error(err.response?.data?.message || "Login failed. Please try again.");
     } finally {

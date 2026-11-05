@@ -17,7 +17,7 @@ const App = () => (
           </ProtectedRoute>
         }
       />
-      <Route path="*" element={<Navigate to="/admin/catalog" replace />} />
+      <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
     </Routes>
   </>
 );
