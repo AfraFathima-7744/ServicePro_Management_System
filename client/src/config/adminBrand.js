@@ -15,3 +15,10 @@ export const gradientText = (gradient) => ({
   WebkitBoxDecorationBreak: "clone",
   boxDecorationBreak: "clone",
 });
+
+// "full" = symbol + name in one image. "mark" = symbol only (the ServicePro text is added beside it).
+export const LOGO = {
+  type: "full",
+  onDark: "/brand/logo-on-dark.svg",
+  onLight: "/brand/logo-on-light.svg",
+};

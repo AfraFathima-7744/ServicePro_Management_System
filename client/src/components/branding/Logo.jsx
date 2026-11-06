@@ -1,8 +1,9 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import {
   BRAND_GRADIENT,
   BRAND_GRADIENT_LIGHT,
   DISPLAY_FONT,
+  LOGO,
   gradientText,
 } from "../../config/adminBrand";
 
@@ -47,12 +48,49 @@ export const LogoMark = ({ size = 40 }) => {
   );
 };
 
+const Tag = ({ tag }) =>
+  tag ? (
+    <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+      {tag}
+    </p>
+  ) : null;
+
 const Logo = ({ theme = "dark", size = 40, tag = "Admin Portal" }) => {
   const dark = theme === "dark";
+  const [imageFailed, setImageFailed] = useState(false);
+  const src = dark ? LOGO.onDark : LOGO.onLight;
+  const useImage = Boolean(src) && !imageFailed;
+
+  if (useImage && LOGO.type === "full") {
+    return (
+      <div>
+        <img
+          src={src}
+          alt="ServicePro"
+          style={{ height: size }}
+          className="w-auto select-none"
+          draggable={false}
+          onError={() => setImageFailed(true)}
+        />
+        <Tag tag={tag} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-center gap-3">
-      <LogoMark size={size} />
+      {useImage ? (
+        <img
+          src={src}
+          alt=""
+          aria-hidden="true"
+          style={{ height: size, width: size }}
+          className="shrink-0 object-contain"
+          onError={() => setImageFailed(true)}
+        />
+      ) : (
+        <LogoMark size={size} />
+      )}
       <div className="leading-none">
         <p
           className="font-extrabold tracking-tight"
@@ -61,11 +99,7 @@ const Logo = ({ theme = "dark", size = 40, tag = "Admin Portal" }) => {
           <span style={{ color: dark ? "#ffffff" : "#0F172A" }}>Service</span>
           <span style={gradientText(dark ? BRAND_GRADIENT_LIGHT : BRAND_GRADIENT)}>Pro</span>
         </p>
-        {tag && (
-          <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">
-            {tag}
-          </p>
-        )}
+        <Tag tag={tag} />
       </div>
     </div>
   );

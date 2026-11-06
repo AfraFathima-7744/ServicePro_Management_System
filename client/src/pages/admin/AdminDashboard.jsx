@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Bell, Check, ChevronRight, RefreshCw } from "lucide-react";
+import { useTheme } from "../../context/ThemeContext";
 import {
   Area,
   AreaChart,
@@ -32,12 +33,6 @@ const STATUS_COLORS = {
   Cancelled: "#DC2626",
 };
 
-const axisCommon = {
-  tickLine: false,
-  axisLine: false,
-  tick: { fill: "#64748B", fontSize: 12 },
-};
-
 const monthLabel = (key) =>
   new Date(`${key}-01T00:00:00`).toLocaleDateString("en-GB", { month: "short" });
 
@@ -62,6 +57,19 @@ const ChartCard = ({ title, subtitle, empty, className = "", children }) => (
 
 const AdminDashboard = () => {
   const { user } = useAuth();
+    const { isDark } = useTheme();
+  const grid = isDark ? "#2A3A52" : "#E2E8F0";
+  const axis = {
+    tickLine: false,
+    axisLine: false,
+    tick: { fill: isDark ? "#94A3B8" : "#64748B", fontSize: 12 },
+  };
+  const tipStyle = {
+    background: isDark ? "#1B2740" : "#FFFFFF",
+    border: `1px solid ${isDark ? "#2A3A52" : "#E2E8F0"}`,
+    borderRadius: 8,
+    color: isDark ? "#F1F5F9" : "#0F172A",
+  };
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -207,10 +215,10 @@ const AdminDashboard = () => {
         >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={revenueData} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-              <XAxis dataKey="name" {...axisCommon} />
-              <YAxis tickFormatter={compact} width={48} {...axisCommon} />
-              <Tooltip formatter={(v) => money(v)} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={grid} />
+              <XAxis dataKey="name" {...axis} />
+              <YAxis tickFormatter={compact} width={48} {...axis} />
+              <Tooltip formatter={(v) => money(v)} contentStyle={tipStyle} />
               <Legend iconType="circle" />
               <Bar dataKey="invoiced" name="Invoiced" fill="#2563EB" radius={[4, 4, 0, 0]} />
               <Bar dataKey="collected" name="Collected" fill="#16A34A" radius={[4, 4, 0, 0]} />
@@ -233,10 +241,10 @@ const AdminDashboard = () => {
                   <stop offset="95%" stopColor="#7C3AED" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-              <XAxis dataKey="name" {...axisCommon} />
-              <YAxis allowDecimals={false} width={32} {...axisCommon} />
-              <Tooltip />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={grid} />
+              <XAxis dataKey="name" {...axis} />
+              <YAxis allowDecimals={false} width={32} {...axis} />
+              <Tooltip contentStyle={tipStyle} />
               <Area
                 type="monotone"
                 dataKey="requests"
@@ -273,9 +281,9 @@ const AdminDashboard = () => {
         <ChartCard title="Top services" subtitle="Requests and completed jobs" empty={topServices.length === 0}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={topServices} layout="vertical" margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" />
-              <XAxis type="number" allowDecimals={false} {...axisCommon} />
-              <YAxis type="category" dataKey="name" width={96} {...axisCommon} />
+              <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={grid} />
+              <XAxis type="number" allowDecimals={false} {...axis} />
+              <YAxis type="category" dataKey="name" width={96} {...axis} />
               <Tooltip />
               <Legend iconType="circle" />
               <Bar dataKey="requests" name="Requests" fill="#2563EB" radius={[0, 4, 4, 0]} />

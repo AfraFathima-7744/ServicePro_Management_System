@@ -3,6 +3,8 @@ import { CalendarDays, ClipboardList, FileText, Inbox, LayoutDashboard, LogOut, 
 import { useAuth } from "../../context/AuthContext";
 import Button from "../ui/Button";
 import Logo from "../branding/Logo";
+import ThemeToggle from "../admin/ThemeToggle";
+import { useTheme } from "../../context/ThemeContext";
 
 
 const navItems = [
@@ -15,9 +17,11 @@ const navItems = [
   { to: "/admin/invoices", label: "Invoices", icon: Receipt },
 ];
 
+
 const comingSoon = ["Reports"];
 
 const AdminLayout = () => {
+  const { isDark } = useTheme();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -28,9 +32,9 @@ const AdminLayout = () => {
 
   return (
     <div className="flex min-h-screen bg-slate-50">
-      <aside className="hidden w-64 shrink-0 flex-col bg-slate-900 md:flex">
+      <aside className="keep-dark hidden w-64 shrink-0 flex-col bg-slate-900 md:flex">
         <div className="border-b border-slate-800 px-6 py-5">
-          <Logo theme="dark" size={40} />
+          <Logo theme={isDark ? "dark" : "light"} size={32} tag={null} />
         </div>
 
         <nav className="flex-1 space-y-1 px-3 py-4">
@@ -76,10 +80,14 @@ const AdminLayout = () => {
               {user?.firstName} {user?.lastName}
             </span>
           </p>
-          <Button variant="outline" onClick={handleLogout} className="gap-2">
-            <LogOut className="h-4 w-4" />
-            Logout
-          </Button>
+            <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <Button variant="outline" onClick={handleLogout} className="gap-2">
+              <LogOut className="h-4 w-4" />
+              Logout
+            </Button>
+          </div>
+          
         </header>
 
         <nav className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 md:hidden">

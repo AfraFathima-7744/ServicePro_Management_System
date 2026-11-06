@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import Button from "../../components/ui/Button";
 import Logo from "../../components/branding/Logo";
 import GradientCard from "../../components/admin/GradientCard";
+import ThemeToggle from "../../components/admin/ThemeToggle";
 import {
   BRAND_GRADIENT_LIGHT,
   DISPLAY_FONT,
@@ -45,7 +46,7 @@ const AdminLogin = () => {
 
   return (
     <div className="flex min-h-screen">
-      <div className="hidden w-1/2 flex-col justify-between bg-slate-900 p-12 lg:flex">
+      <div className="keep-dark hidden w-1/2 flex-col justify-between bg-slate-900 p-12 lg:flex">
         <Logo theme="dark" size={52} tag={null} />
 
         <div>
@@ -66,7 +67,10 @@ const AdminLogin = () => {
         <p className="text-xs text-slate-500">Admin Portal</p>
       </div>
 
-      <div className="flex w-full items-center justify-center bg-slate-50 p-6 lg:w-1/2">
+      <div className="relative flex w-full items-center justify-center bg-slate-50 p-6 lg:w-1/2">
+       <div className="absolute right-4 top-4">
+          <ThemeToggle />
+        </div>
         <GradientCard lift={false} glow="lg" className="w-full max-w-sm">
           <div className="p-8">
             <h2 className="text-xl font-bold text-slate-900">Admin sign in</h2>

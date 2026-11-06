@@ -1,0 +1,121 @@
+/* Lets Tailwind's dark: variant follow the .dark class (for any new code) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --toast-bg: #ffffff;
+  --toast-fg: #0f172a;
+  --toast-border: #e2e8f0;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --toast-bg: #1b2740;
+  --toast-fg: #f1f5f9;
+  --toast-border: #2a3a52;
+
+  /* surfaces and text */
+  --color-white: #111827;
+  --color-slate-50: #0a0f1c;
+  --color-slate-100: #1b2740;
+  --color-slate-200: #2a3a52;
+  --color-slate-300: #3d4f6b;
+  --color-slate-400: #64748b;
+  --color-slate-500: #8794a8;
+  --color-slate-600: #a3b1c6;
+  --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+
+  /* tinted badges, notices and highlights */
+  --color-blue-50: rgb(59 130 246 / 0.1);
+  --color-blue-100: rgb(59 130 246 / 0.18);
+  --color-blue-200: rgb(59 130 246 / 0.32);
+  --color-blue-700: #93c5fd;
+  --color-blue-800: #bfdbfe;
+
+  --color-green-50: rgb(34 197 94 / 0.1);
+  --color-green-100: rgb(34 197 94 / 0.18);
+  --color-green-200: rgb(34 197 94 / 0.32);
+  --color-green-700: #86efac;
+  --color-green-800: #bbf7d0;
+
+  --color-red-50: rgb(239 68 68 / 0.1);
+  --color-red-100: rgb(239 68 68 / 0.18);
+  --color-red-200: rgb(239 68 68 / 0.32);
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+
+  --color-amber-50: rgb(245 158 11 / 0.1);
+  --color-amber-100: rgb(245 158 11 / 0.18);
+  --color-amber-200: rgb(245 158 11 / 0.32);
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+
+  --color-violet-50: rgb(139 92 246 / 0.1);
+  --color-violet-100: rgb(139 92 246 / 0.18);
+  --color-violet-200: rgb(139 92 246 / 0.32);
+  --color-violet-700: #c4b5fd;
+  --color-violet-800: #ddd6fe;
+
+  --color-orange-50: rgb(249 115 22 / 0.1);
+  --color-orange-100: rgb(249 115 22 / 0.18);
+  --color-orange-200: rgb(249 115 22 / 0.32);
+  --color-orange-700: #fdba74;
+  --color-orange-800: #fed7aa;
+
+  --color-cyan-50: rgb(6 182 212 / 0.1);
+  --color-cyan-100: rgb(6 182 212 / 0.18);
+  --color-cyan-200: rgb(6 182 212 / 0.32);
+  --color-cyan-700: #67e8f9;
+  --color-cyan-800: #a5f3fc;
+
+  --color-emerald-50: rgb(16 185 129 / 0.1);
+  --color-emerald-100: rgb(16 185 129 / 0.18);
+  --color-emerald-200: rgb(16 185 129 / 0.32);
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+}
+
+/* White text on coloured buttons must stay white */
+.dark .text-white {
+  color: #ffffff;
+}
+
+/* Table rows and menu items lighten on hover in dark mode */
+.dark .hover\:bg-slate-50:hover {
+  background-color: #172033;
+}
+
+/* The sidebar and login panel stay dark in both themes */
+.dark .keep-dark {
+  --color-white: #ffffff;
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+}
+
+/* Smooth colour fade while switching (added briefly by the toggle) */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 250ms ease, border-color 250ms ease, color 250ms ease,
+    fill 250ms ease, stroke 250ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: none !important;
+  }
+}

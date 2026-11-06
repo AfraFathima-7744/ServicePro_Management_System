@@ -1,7 +1,7 @@
 const styles = {
   customer: "bg-blue-100 text-blue-700",
   employee: "bg-violet-100 text-violet-700",
-  admin: "bg-slate-800 text-white",
+  admin: "bg-gray-800 text-white",
 };
 
 const RoleBadge = ({ role }) => (
