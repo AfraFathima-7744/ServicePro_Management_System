@@ -1,26 +1,27 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ServicePro Admin</title>
-
     <script>
-  (function () {
-    try {
-      var p = location.pathname;
-      if (p.indexOf("/admin") !== 0 && p !== "/login") return;
-      var t = localStorage.getItem("servicepro-admin-theme");
-      var dark = t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-      if (dark) document.documentElement.classList.add("dark");
-    } catch (e) {}
-  })();
-</script>
-
+      (function () {
+        try {
+          var p = location.pathname;
+          if (p.indexOf("/admin") !== 0 && p !== "/login") return;
+          var t = localStorage.getItem("servicepro-admin-theme");
+          var dark = t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (dark) document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.png" />
+    <title>ServicePro Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>

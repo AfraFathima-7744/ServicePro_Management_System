@@ -16,9 +16,12 @@ export const gradientText = (gradient) => ({
   boxDecorationBreak: "clone",
 });
 
-// "full" = symbol + name in one image. "mark" = symbol only (the ServicePro text is added beside it).
+// Copy the file names EXACTLY as they appear in client/public/brand/
 export const LOGO = {
-  type: "full",
-  onDark: "/brand/logo-on-dark.svg",
-  onLight: "/brand/logo-on-light.svg",
+  // The image that has a DARK background.
+  // Used on dark areas: sidebar, login panel, and the mobile header in dark theme.
+  onDark: "/brand/logo-on-light.png",
+  // The image that has a WHITE background.
+  // Used on the mobile header in light theme.
+  onLight: "/brand/logo-on-dark.png",
 };

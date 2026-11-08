@@ -119,3 +119,22 @@ html.theme-transition *::after {
     transition: none !important;
   }
 }
+
+/* Admin portal: neutralise page-level styles from the starter template */
+body:has(.admin-shell) {
+  display: block;
+  place-items: initial;
+  min-width: 0;
+  margin: 0;
+}
+
+#root:has(.admin-shell) {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  text-align: left;
+}

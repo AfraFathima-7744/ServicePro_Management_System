@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 import Button from "../../components/ui/Button";
 import Logo from "../../components/branding/Logo";
 import GradientCard from "../../components/admin/GradientCard";
@@ -17,6 +18,7 @@ const inputClass =
 
 const AdminLogin = () => {
   const { user, loading, login, logout } = useAuth();
+  const { isDark } = useTheme();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: "", password: "" });
   const [submitting, setSubmitting] = useState(false);
@@ -45,7 +47,7 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="flex min-h-screen">
+    <div className="admin-shell flex min-h-screen w-full min-w-0">
       <div className="keep-dark hidden w-1/2 flex-col justify-between bg-slate-900 p-12 lg:flex">
         <Logo theme="dark" size={52} tag={null} />
 
@@ -67,50 +69,57 @@ const AdminLogin = () => {
         <p className="text-xs text-slate-500">Admin Portal</p>
       </div>
 
-      <div className="relative flex w-full items-center justify-center bg-slate-50 p-6 lg:w-1/2">
-       <div className="absolute right-4 top-4">
+      <div className="relative flex w-full min-w-0 items-center justify-center bg-slate-50 p-6 lg:w-1/2">
+        <div className="absolute right-4 top-4">
           <ThemeToggle />
         </div>
-        <GradientCard lift={false} glow="lg" className="w-full max-w-sm">
-          <div className="p-8">
-            <h2 className="text-xl font-bold text-slate-900">Admin sign in</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Enter your administrator credentials.
-            </p>
 
-            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700">Email</label>
-                <input
-                  type="email"
-                  required
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="admin@example.com"
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700">Password</label>
-                <input
-                  type="password"
-                  required
-                  value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  placeholder="••••••••"
-                  className={inputClass}
-                />
-              </div>
-              <Button
-                type="submit"
-                disabled={submitting}
-                className="w-full disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {submitting ? "Signing in..." : "Sign in"}
-              </Button>
-            </form>
+        <div className="flex w-full max-w-sm flex-col gap-6">
+          <div className="lg:hidden">
+            <Logo theme={isDark ? "dark" : "light"} size={40} tag={null} />
           </div>
-        </GradientCard>
+
+          <GradientCard lift={false} glow="lg" className="w-full">
+            <div className="p-8">
+              <h2 className="text-xl font-bold text-slate-900">Admin sign in</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Enter your administrator credentials.
+              </p>
+
+              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700">Email</label>
+                  <input
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    placeholder="admin@example.com"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700">Password</label>
+                  <input
+                    type="password"
+                    required
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    placeholder="••••••••"
+                    className={inputClass}
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {submitting ? "Signing in..." : "Sign in"}
+                </Button>
+              </form>
+            </div>
+          </GradientCard>
+        </div>
       </div>
     </div>
   );

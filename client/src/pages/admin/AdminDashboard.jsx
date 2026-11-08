@@ -155,7 +155,7 @@ const AdminDashboard = () => {
             Welcome back, {user?.firstName}. Here is how the business is doing.
           </p>
         </div>
-        <Button variant="outline" onClick={() => load(true)} className="gap-2">
+        <Button variant="outline" onClick={() => load(true)} className="gap-2 self-start sm:self-auto">
           <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
           Refresh
         </Button>
