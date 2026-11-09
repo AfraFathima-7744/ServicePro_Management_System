@@ -9,6 +9,7 @@ import QuotationList from "../pages/admin/QuotationList";
 import QuotationBuilder from "../pages/admin/QuotationBuilder";
 import BookingCalendar from "../pages/admin/BookingCalendar";
 import InvoiceList from "../pages/admin/InvoiceList";
+import Reports from "../pages/admin/Reports";
 
 const AdminRoutes = () => (
   <Routes>
@@ -24,6 +25,7 @@ const AdminRoutes = () => (
       <Route path="quotations/:id/edit" element={<QuotationBuilder />} />
       <Route path="bookings" element={<BookingCalendar />} />
       <Route path="invoices" element={<InvoiceList />} />
+            <Route path="reports" element={<Reports />} />
       <Route
         path="*"
         element={<p className="text-sm text-slate-500">This page does not exist.</p>}

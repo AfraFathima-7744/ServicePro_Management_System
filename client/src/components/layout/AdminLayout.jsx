@@ -6,6 +6,7 @@ import {
   FileText,
   Inbox,
   LayoutDashboard,
+  TrendingUp,
   LogOut,
   Package,
   Receipt,
@@ -27,9 +28,9 @@ const navItems = [
   { to: "/admin/quotations", label: "Quotations", icon: FileText },
   { to: "/admin/bookings", label: "Bookings", icon: CalendarDays },
   { to: "/admin/invoices", label: "Invoices", icon: Receipt },
+  { to: "/admin/reports", label: "Reports", icon: TrendingUp },
 ];
 
-const comingSoon = ["Reports"];
 
 const AdminLayout = () => {
   const { user, logout } = useAuth();
@@ -72,19 +73,8 @@ const AdminLayout = () => {
               <Icon className="h-4 w-4" />
               {label}
             </NavLink>
-          ))}
+          ))} 
 
-          <p className="px-3 pb-1 pt-5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Coming soon
-          </p>
-          {comingSoon.map((label) => (
-            <div
-              key={label}
-              className="cursor-not-allowed rounded-lg px-3 py-2 text-sm text-slate-500"
-            >
-              {label}
-            </div>
-          ))}
         </nav>
       </aside>
 
