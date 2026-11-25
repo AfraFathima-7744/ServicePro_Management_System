@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Button from "../../components/ui/Button";
 import StatCard from "../../components/admin/StatCard";
 import BookingStatusBadge from "../../components/admin/BookingStatusBadge";
 import BookingDrawer from "../../components/admin/BookingDrawer";
+import BookingProgressDrawer from "../../components/admin/BookingProgressDrawer";
 import { getBookings } from "../../services/bookingAdminService";
 import { getUsers } from "../../services/userService";
+import { getDeclinedJobs } from "../../services/bookingProgressService";
 import {
   BOOKING_STATUS,
   bookingRequest,
@@ -18,8 +21,10 @@ import {
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MAX_CHIPS = 3;
+const PROGRESS_ORDER = { "In Progress": 0, Assigned: 1, Completed: 2 };
 
 const monthStart = (date) => new Date(date.getFullYear(), date.getMonth(), 1);
+const timeOrDash = (d) => (d ? formatTime(d) : "—");
 
 const BookingCalendar = () => {
   const [bookings, setBookings] = useState([]);
@@ -28,12 +33,22 @@ const BookingCalendar = () => {
   const [month, setMonth] = useState(() => monthStart(new Date()));
   const [selectedDay, setSelectedDay] = useState(() => dayKey(new Date()));
   const [selectedId, setSelectedId] = useState(null);
+  const [progressId, setProgressId] = useState(null);
+  const [showAllProgress, setShowAllProgress] = useState(false);
+  const [declined, setDeclined] = useState([]);
+  const [reassignId, setReassignId] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const load = useCallback(async () => {
     try {
-      const [bRes, uRes] = await Promise.all([getBookings(), getUsers({ role: "employee" })]);
+  const [bRes, uRes, dRes] = await Promise.all([
+        getBookings(),
+        getUsers({ role: "employee" }),
+        getDeclinedJobs().catch(() => null),
+      ]);
       setBookings(bRes.data.data);
       setEmployees(uRes.data.data);
+      setDeclined(dRes?.data?.data || []);
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to load bookings");
     } finally {
@@ -44,6 +59,26 @@ const BookingCalendar = () => {
   useEffect(() => {
     load();
   }, [load]);
+
+    // Opened from a notification: /admin/bookings?booking=<id>&reassign=1
+  useEffect(() => {
+    const target = searchParams.get("booking");
+    if (!target || loading) return;
+
+    if (bookings.some((b) => b._id === target)) {
+      setSelectedId(target);
+      setReassignId(searchParams.get("reassign") === "1" ? target : null);
+    } else {
+      toast.error("That booking could not be found");
+    }
+    setSearchParams({}, { replace: true });
+  }, [searchParams, loading, bookings, setSearchParams]);
+
+  const openForReassign = (id) => {
+    setProgressId(null);
+    setSelectedId(id);
+    setReassignId(id);
+  };
 
   const counts = useMemo(() => {
     const map = {};
@@ -61,10 +96,30 @@ const BookingCalendar = () => {
     [bookings]
   );
 
+  const awaiting = useMemo(
+    () =>
+      bookings
+        .filter((b) => b.status === "Confirmed" && !b.employee)
+        .sort((a, b) => new Date(a.scheduledStart) - new Date(b.scheduledStart)),
+    [bookings]
+  );
+
+  const progressList = useMemo(
+    () =>
+      bookings
+        .filter((b) => b.employee && PROGRESS_ORDER[b.status] !== undefined)
+        .sort(
+          (a, b) =>
+            PROGRESS_ORDER[a.status] - PROGRESS_ORDER[b.status] ||
+            new Date(b.scheduledStart || b.createdAt) - new Date(a.scheduledStart || a.createdAt)
+        ),
+    [bookings]
+  );
+
   const byDay = useMemo(() => {
     const map = {};
     bookings
-      .filter((b) => b.status !== "Pending" && b.status !== "Cancelled")
+      .filter((b) => b.scheduledStart && b.status !== "Pending" && b.status !== "Cancelled")
       .sort((a, b) => new Date(a.scheduledStart) - new Date(b.scheduledStart))
       .forEach((b) => {
         const key = dayKey(b.scheduledStart);
@@ -85,6 +140,7 @@ const BookingCalendar = () => {
   const todayKey = dayKey(new Date());
   const dayBookings = byDay[selectedDay] || [];
   const selected = bookings.find((b) => b._id === selectedId) || null;
+  const progressBooking = bookings.find((b) => b._id === progressId) || null;
 
   const goToday = () => {
     setMonth(monthStart(new Date()));
@@ -96,15 +152,25 @@ const BookingCalendar = () => {
 
   const bookingLabel = (b) => {
     const req = bookingRequest(b);
-    return `${customerName(req)} · ${req?.service?.name || "Deleted service"}`;
+    return `${customerName(req)} · ${req?.service?.name || "Service"}`;
   };
+
+  const requestedSlot = (b) => {
+    const req = bookingRequest(b);
+    if (!req?.preferredDate) return "";
+    return `Requested ${formatDate(req.preferredDate)}${req.preferredTime ? ` · ${req.preferredTime}` : ""}`;
+  };
+
+  const employeeName = (b) => (b.employee ? `${b.employee.firstName} ${b.employee.lastName}` : "Unassigned");
+
+  const visibleProgress = showAllProgress ? progressList : progressList.slice(0, 6);
 
   return (
     <div className="mx-auto max-w-6xl">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Bookings</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Schedule accepted quotations, assign employees and keep the calendar conflict-free.
+          Schedule accepted quotations, assign employees, follow each service and keep the calendar conflict-free.
         </p>
       </div>
 
@@ -166,11 +232,7 @@ const BookingCalendar = () => {
                       >
                         <span
                           className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${
-                            isToday
-                              ? "bg-blue-600 text-white"
-                              : inMonth
-                              ? "text-slate-700"
-                              : "text-slate-400"
+                            isToday ? "bg-blue-600 text-white" : inMonth ? "text-slate-700" : "text-slate-400"
                           }`}
                         >
                           {date.getDate()}
@@ -215,6 +277,39 @@ const BookingCalendar = () => {
         </div>
 
         <div className="space-y-6">
+                    {declined.length > 0 && (
+            <div className="overflow-hidden rounded-xl border border-red-200 bg-white">
+              <div className="flex items-center justify-between border-b border-red-100 bg-red-50 p-4">
+                <h2 className="text-base font-bold text-red-700">Declined by an employee</h2>
+                <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">
+                  {declined.length}
+                </span>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {declined.map((d) => (
+                  <div key={d.responseId} className="p-4">
+                    <p className="text-sm font-semibold text-slate-900">
+                      {d.bookingId} · {d.serviceName}
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {d.employeeName} declined{d.customerName ? ` · customer ${d.customerName}` : ""}
+                    </p>
+                    {d.scheduledStart && (
+                      <p className="text-xs text-slate-400">
+                        {formatDate(d.scheduledStart)} · {formatTime(d.scheduledStart)}
+                      </p>
+                    )}
+                    {d.reason && (
+                      <p className="mt-2 rounded-lg bg-slate-50 p-2 text-xs italic text-slate-600">“{d.reason}”</p>
+                    )}
+                    <Button className="mt-3 w-full" onClick={() => openForReassign(d.bookingObjectId)}>
+                      Reassign
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="rounded-xl border border-slate-200 bg-white">
             <div className="flex items-center justify-between border-b border-slate-100 p-4">
               <h2 className="text-base font-bold text-slate-900">Needs scheduling</h2>
@@ -234,12 +329,81 @@ const BookingCalendar = () => {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-slate-900">{b.bookingId}</p>
                     <p className="truncate text-xs text-slate-500">{bookingLabel(b)}</p>
+                    {requestedSlot(b) && <p className="text-xs text-slate-400">{requestedSlot(b)}</p>}
                   </div>
                   <Button className="shrink-0 px-3 py-1.5" onClick={() => setSelectedId(b._id)}>
                     Schedule
                   </Button>
                 </div>
               ))}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white">
+            <div className="flex items-center justify-between border-b border-slate-100 p-4">
+              <h2 className="text-base font-bold text-slate-900">Awaiting an employee</h2>
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+                {awaiting.length}
+              </span>
+            </div>
+            <div className="divide-y divide-slate-100">
+              {!loading && awaiting.length === 0 && (
+                <p className="p-4 text-sm text-slate-500">Every scheduled booking has an employee.</p>
+              )}
+              {awaiting.map((b) => (
+                <div key={b._id} className="flex items-center justify-between gap-3 p-4">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900">{b.bookingId}</p>
+                    <p className="truncate text-xs text-slate-500">{bookingLabel(b)}</p>
+                    <p className="text-xs text-slate-400">
+                      {formatDate(b.scheduledStart)} · {timeOrDash(b.scheduledStart)}
+                    </p>
+                  </div>
+                  <Button className="shrink-0 px-3 py-1.5" onClick={() => setSelectedId(b._id)}>
+                    Assign
+                  </Button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white">
+            <div className="flex items-center justify-between border-b border-slate-100 p-4">
+              <h2 className="text-base font-bold text-slate-900">Service progress</h2>
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+                {progressList.length}
+              </span>
+            </div>
+            <div className="divide-y divide-slate-100">
+              {!loading && progressList.length === 0 && (
+                <p className="p-4 text-sm text-slate-500">
+                  Assigned services appear here. Open one to follow the employee's work.
+                </p>
+              )}
+              {visibleProgress.map((b) => (
+                <button
+                  key={b._id}
+                  type="button"
+                  onClick={() => setProgressId(b._id)}
+                  className="block w-full p-4 text-left hover:bg-slate-50"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-semibold text-slate-900">{b.bookingId}</p>
+                    <BookingStatusBadge status={b.status} />
+                  </div>
+                  <p className="mt-1 truncate text-xs text-slate-500">{bookingLabel(b)}</p>
+                  <p className="mt-0.5 text-xs text-slate-400">{employeeName(b)} · View progress</p>
+                </button>
+              ))}
+              {progressList.length > 6 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllProgress((v) => !v)}
+                  className="block w-full p-3 text-center text-xs font-semibold text-blue-600 hover:bg-slate-50"
+                >
+                  {showAllProgress ? "Show fewer" : `Show all ${progressList.length}`}
+                </button>
+              )}
             </div>
           </div>
 
@@ -262,14 +426,12 @@ const BookingCalendar = () => {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-semibold text-slate-900">
-                      {formatTime(b.scheduledStart)} to {formatTime(b.scheduledEnd)}
+                      {timeOrDash(b.scheduledStart)} to {timeOrDash(b.scheduledEnd)}
                     </p>
                     <BookingStatusBadge status={b.status} />
                   </div>
                   <p className="mt-1 truncate text-xs text-slate-500">{bookingLabel(b)}</p>
-                  <p className="mt-0.5 text-xs text-slate-400">
-                    {b.employee ? `${b.employee.firstName} ${b.employee.lastName}` : "Unassigned"}
-                  </p>
+                  <p className="mt-0.5 text-xs text-slate-400">{employeeName(b)}</p>
                 </button>
               ))}
             </div>
@@ -283,8 +445,21 @@ const BookingCalendar = () => {
           booking={selected}
           bookings={bookings}
           employees={employees}
-          onClose={() => setSelectedId(null)}
+          startReassign={reassignId === selected._id}
+          onClose={() => {
+            setSelectedId(null);
+            setReassignId(null);
+          }}
           onChanged={load}
+        />
+      )}
+
+      {progressBooking && (
+        <BookingProgressDrawer
+          key={progressBooking._id}
+          booking={progressBooking}
+          onClose={() => setProgressId(null)}
+          onReassign={() => openForReassign(progressBooking._id)}
         />
       )}
     </div>

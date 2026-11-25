@@ -6,10 +6,11 @@ import {
   FileText,
   Inbox,
   LayoutDashboard,
-  TrendingUp,
   LogOut,
   Package,
   Receipt,
+  TrendingUp,
+  UserPlus,
   Users,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
@@ -17,6 +18,7 @@ import { useTheme } from "../../context/ThemeContext";
 import Button from "../ui/Button";
 import Logo from "../branding/Logo";
 import ThemeToggle from "../admin/ThemeToggle";
+import NotificationBell from "../admin/NotificationBell";
 import AdminErrorBoundary from "../admin/AdminErrorBoundary";
 
 const navItems = [
@@ -29,8 +31,8 @@ const navItems = [
   { to: "/admin/bookings", label: "Bookings", icon: CalendarDays },
   { to: "/admin/invoices", label: "Invoices", icon: Receipt },
   { to: "/admin/reports", label: "Reports", icon: TrendingUp },
+  { to: "/admin/registrations", label: "Registrations", icon: UserPlus },
 ];
-
 
 const AdminLayout = () => {
   const { user, logout } = useAuth();
@@ -38,6 +40,7 @@ const AdminLayout = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const stripRef = useRef(null);
+  const logoTheme = isDark ? "dark" : "light";
 
   useEffect(() => {
     stripRef.current
@@ -52,9 +55,9 @@ const AdminLayout = () => {
 
   return (
     <div className="admin-shell flex min-h-screen w-full min-w-0 overflow-x-clip bg-slate-50">
-      <aside className="keep-dark sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-slate-900 md:flex">
-        <div className="border-b border-slate-800 px-6 py-5">
-          <Logo theme="dark" size={40} />
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-slate-200 bg-white md:flex">
+        <div className="border-b border-slate-200 px-6 py-5">
+          <Logo theme={logoTheme} size={40} />
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
@@ -66,15 +69,14 @@ const AdminLayout = () => {
                 `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive
                     ? "bg-blue-600 text-white"
-                    : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`
               }
             >
               <Icon className="h-4 w-4" />
               {label}
             </NavLink>
-          ))} 
-
+          ))}
         </nav>
       </aside>
 
@@ -82,7 +84,7 @@ const AdminLayout = () => {
         <div className="sticky top-0 z-30">
           <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-8">
             <div className="min-w-0 md:hidden">
-              <Logo theme={isDark ? "dark" : "light"} size={30} tag={null} />
+              <Logo theme={logoTheme} size={30} tag={null} />
             </div>
 
             <p className="hidden text-sm text-slate-500 md:block">
@@ -93,6 +95,7 @@ const AdminLayout = () => {
             </p>
 
             <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <NotificationBell />
               <ThemeToggle />
               <Button
                 variant="outline"

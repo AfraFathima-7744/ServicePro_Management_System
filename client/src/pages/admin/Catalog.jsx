@@ -229,7 +229,7 @@ const Catalog = () => {
                         <td className="px-4 py-3 text-slate-600">
                           {Number(s.basePrice).toLocaleString()}
                         </td>
-                        <td className="px-4 py-3 text-slate-600">{s.durationHrs} hrs</td>
+                        <td className="px-4 py-3 text-slate-600">{s.durationLabel || `${s.durationHrs} hrs`}</td>
                         <td className="px-4 py-3 text-slate-600">
                           {s.discountable ? `Up to ${s.maxDiscountPercent}%` : "No"}
                         </td>

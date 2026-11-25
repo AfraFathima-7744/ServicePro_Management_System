@@ -74,7 +74,7 @@ const AssignEmployeeModal = ({ booking, bookings, employees, mode, onClose, onDo
             <h2 className="text-lg font-bold text-slate-900">
               {mode === "reassign" ? "Reassign employee" : "Assign employee"}
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500">
               {required.length
                 ? `Required skills: ${required.join(", ")}`
                 : "This service needs no special skills."}

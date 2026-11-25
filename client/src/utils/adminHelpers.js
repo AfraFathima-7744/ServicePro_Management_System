@@ -67,13 +67,20 @@ export const formatAmount = (n) =>
 export const money = (n) => `${CURRENCY} ${formatAmount(n)}`;
 
 // Same formula the server uses for quotation totals
-export const calcTotals = ({ items = [], discountPercent = 0, taxPercent = 0 } = {}) => {
+export const calcTotals = (quote = {}) => {
+  const items = Array.isArray(quote.items) ? quote.items : [];
+
+  if (items.length === 0) {
+    const flat = Number(quote.amount) || 0;
+    return { subtotal: flat, discountAmount: 0, taxAmount: 0, total: flat };
+  }
+
   const subtotal = items.reduce(
     (sum, i) => sum + (Number(i.qty) || 0) * (Number(i.unitPrice) || 0),
     0
   );
-  const discountAmount = (subtotal * (Number(discountPercent) || 0)) / 100;
-  const taxAmount = ((subtotal - discountAmount) * (Number(taxPercent) || 0)) / 100;
+  const discountAmount = (subtotal * (Number(quote.discountPercent) || 0)) / 100;
+  const taxAmount = ((subtotal - discountAmount) * (Number(quote.taxPercent) || 0)) / 100;
   return { subtotal, discountAmount, taxAmount, total: subtotal - discountAmount + taxAmount };
 };
 
@@ -155,9 +162,20 @@ export const findEmployeeConflict = (bookings, employeeId, bookingId, start, end
       new Date(b.scheduledEnd) > new Date(start)
   ) || null;
 
+export const skillKey = (s) =>
+  String(s ?? "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+
+// A service needs its extra skills if it lists any, otherwise the skill of its category
+export const requiredSkillsFor = (service) => {
+  const extra = (service?.requiredSkills || []).filter(Boolean);
+  if (extra.length) return extra;
+  const category = service?.category?.name;
+  return category ? [category] : [];
+};
+
 export const missingSkills = (service, employee) => {
-  const have = new Set((employee.skills || []).map((s) => String(s).toLowerCase()));
-  return (service?.requiredSkills || []).filter((s) => !have.has(String(s).toLowerCase()));
+  const have = new Set((employee?.skills || []).map(skillKey));
+  return requiredSkillsFor(service).filter((s) => !have.has(skillKey(s)));
 };
 
 export const INVOICE_STATUS = {

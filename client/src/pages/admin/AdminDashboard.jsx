@@ -135,10 +135,15 @@ const AdminDashboard = () => {
   }));
 
   const attention = [
+        {
+      label: "Jobs declined by an employee",
+      count: kpis.declinedJobs || 0,
+      to: "/admin/bookings",
+    },
     { label: "Requests awaiting review", count: kpis.awaitingReview, to: "/admin/requests" },
     { label: "Draft quotations to send", count: kpis.draftQuotations, to: "/admin/quotations" },
     { label: "Bookings to schedule", count: kpis.needsScheduling, to: "/admin/bookings" },
-    { label: "Bookings awaiting an employee", count: kpis.awaitingAssignment, to: "/admin/bookings" },
+    { label: "Bookings to assign to an employee", count: kpis.awaitingAssignment, to: "/admin/bookings" },
     {
       label: `Overdue invoices (${money(kpis.overdueAmount)})`,
       count: kpis.overdueCount,
