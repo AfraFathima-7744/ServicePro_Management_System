@@ -1,30 +1,20 @@
-const mongoose = require("mongoose");
 const Quotation = require("../models/Quotation");
 const Booking = require("../models/Booking");
-const ChecklistTemplate = require("../models/ChecklistTemplate");
-const Service = require("../models/Service");
+const ServiceRequest = require("../models/ServiceRequest");
 const getNextId = require("../utils/getNextId");
 
 /**
- * Creates exactly one Booking from an Accepted Quotation.
- * Call this from inside the quote-accept transaction (Dev A's controller).
- * Throws if the quotation is missing, already has a booking, or isn't Draft/Sent at call time.
+ * Creates exactly one Pending booking from an accepted quotation.
+ * The admin schedules it next (date, time, employee).
  */
 const createBookingFromQuote = async (quotationId, session = null) => {
   const quotation = await Quotation.findById(quotationId).session(session);
-  if (!quotation) {
-    throw new Error("Quotation not found");
-  }
+  if (!quotation) throw new Error("Quotation not found");
 
-  // Guard: prevent creating a second booking for the same quote
   const existing = await Booking.findOne({ quotation: quotationId }).session(session);
-  if (existing) {
-    throw new Error("A booking already exists for this quotation");
-  }
+  if (existing) throw new Error("A booking already exists for this quotation");
 
-  // Pull the service's duration to compute scheduledEnd later (admin sets scheduledStart at scheduling time)
-  const serviceItem = quotation.items.find((i) => i.type === "Service");
-
+  const request = await ServiceRequest.findById(quotation.request).session(session);
   const bookingId = await getNextId("BKG", "BKG");
 
   const [booking] = await Booking.create(
@@ -32,9 +22,12 @@ const createBookingFromQuote = async (quotationId, session = null) => {
       {
         bookingId,
         quotation: quotation._id,
-        // scheduledStart/End set later by B-13 (Scheduling API) — placeholder for now
-        scheduledStart: new Date(),
-        scheduledEnd: new Date(),
+        customer: quotation.customer || request?.customer,
+        service: quotation.service || request?.service,
+        preferredDate: request?.preferredDate,
+        preferredTime: request?.preferredTime,
+        address: request?.address || "",
+        notes: request?.description || "",
         status: "Pending",
         tasks: [],
         photos: [],
@@ -46,4 +39,42 @@ const createBookingFromQuote = async (quotationId, session = null) => {
   return booking;
 };
 
-module.exports = { createBookingFromQuote };
+let running = null;
+
+const runSync = async () => {
+  const accepted = await Quotation.find({ status: /^accepted$/i }).select("_id").lean();
+  if (!accepted.length) return 0;
+
+  const have = new Set(
+    (await Booking.distinct("quotation", { quotation: { $in: accepted.map((q) => q._id) } })).map(String)
+  );
+
+  let created = 0;
+  for (const q of accepted) {
+    if (have.has(String(q._id))) continue;
+    try {
+      await createBookingFromQuote(q._id);
+      created += 1;
+    } catch (err) {
+      console.error("Booking sync failed for quotation", String(q._id), err.message);
+    }
+  }
+  return created;
+};
+
+// Only one sync runs at a time, so two page loads cannot create the same booking twice
+const syncAcceptedQuotations = () => {
+  if (!running) {
+    running = runSync()
+      .catch((err) => {
+        console.error("Booking sync failed:", err.message);
+        return 0;
+      })
+      .finally(() => {
+        running = null;
+      });
+  }
+  return running;
+};
+
+module.exports = { createBookingFromQuote, syncAcceptedQuotations };

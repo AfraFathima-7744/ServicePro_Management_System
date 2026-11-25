@@ -1,5 +1,14 @@
 const mongoose = require("mongoose");
 
+const STATUSES = ["Pending", "Confirmed", "Assigned", "In Progress", "Completed", "Cancelled"];
+const norm = (v) => String(v ?? "").toLowerCase().replace(/[\s_-]+/g, "");
+
+// "confirmed", "in_progress" -> "Confirmed", "In Progress"
+const canonicalStatus = (value) => {
+  if (typeof value !== "string") return value;
+  return STATUSES.find((s) => norm(s) === norm(value)) || value;
+};
+
 const bookingTaskSchema = new mongoose.Schema(
   {
     title: { type: String, required: true },
@@ -22,25 +31,53 @@ const bookingPhotoSchema = new mongoose.Schema(
 const bookingSchema = new mongoose.Schema(
   {
     bookingId: { type: String, required: true, unique: true },
-    quotation: { type: mongoose.Schema.Types.ObjectId, ref: "Quotation", required: true },
-    scheduledStart: { type: Date, required: true },
-    scheduledEnd: { type: Date, required: true },
-        employee: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    quotation: { type: mongoose.Schema.Types.ObjectId, ref: "Quotation" },
+
+    // Saved by the customer flow (Dev A)
+    customer: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    service: { type: mongoose.Schema.Types.ObjectId, ref: "Service" },
+    address: { type: String, default: "" },
+    preferredDate: { type: Date },
+    preferredTime: { type: String },
+    confirmedAt: { type: Date },
+    completedAt: { type: Date },
+    cancelledAt: { type: Date },
+    cancellationReason: { type: String, default: "" },
+    customerSignedOff: { type: Boolean, default: false },
+    customerSignedOffAt: { type: Date },
+
+    // Saved by the employee flow (Dev C)
+    serviceStartedAt: { type: Date },
+    serviceCompletedAt: { type: Date },
+
+    // Saved by the admin scheduling flow
+    scheduledStart: { type: Date },
+    scheduledEnd: { type: Date },
+    employee: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+
     status: {
       type: String,
-      enum: ["Pending", "Confirmed", "Assigned", "In Progress", "Completed", "Cancelled"],
+      enum: STATUSES,
       default: "Pending",
+      set: canonicalStatus,
+      get: canonicalStatus,
     },
     tasks: [bookingTaskSchema],
     photos: [bookingPhotoSchema],
-    signoff: {
-      type: String,
-      enum: ["Pending", "Signed Off", "Issue Flagged"],
-      default: "Pending",
-    },
+    signoff: { type: String, enum: ["Pending", "Signed Off", "Issue Flagged"], default: "Pending" },
     notes: { type: String, default: "" },
   },
   { timestamps: true }
 );
+
+// A clear message instead of "scheduledStart is required"
+bookingSchema.pre("validate", function () {
+  const needsSchedule = ["Confirmed", "Assigned", "In Progress", "Completed"].includes(this.status);
+  if (needsSchedule && (!this.scheduledStart || !this.scheduledEnd)) {
+    this.invalidate("scheduledStart", "Schedule this booking (date and time) before going further.");
+  }
+});
+
+bookingSchema.set("toJSON", { getters: true });
 
 module.exports = mongoose.model("Booking", bookingSchema);

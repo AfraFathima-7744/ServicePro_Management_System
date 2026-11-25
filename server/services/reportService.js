@@ -5,6 +5,9 @@ const Quotation = require("../models/Quotation");
 const Booking = require("../models/Booking");
 const Invoice = require("../models/Invoice");
 const Payment = require("../models/Payment");
+const { syncAcceptedQuotations } = require("./bookingService");
+const { getUnresolvedDeclines } = require("./declineService");
+
 
 // Month buckets use this timezone. Override with REPORT_TIMEZONE in .env if needed.
 const TZ = process.env.REPORT_TIMEZONE || "Asia/Colombo";
@@ -61,12 +64,26 @@ const monthlyTotals = async (Model, dateField, sumField, keys, match = {}) => {
   }));
 };
 
-const statusCounts = async (Model, match = {}) => {
+const QUOTE_STATUSES = ["Draft", "Sent", "Accepted", "Rejected", "Expired"];
+const BOOKING_STATUSES = ["Pending", "Confirmed", "Assigned", "In Progress", "Completed", "Cancelled"];
+const norm = (v) => String(v ?? "").toLowerCase().replace(/[\s_-]+/g, "");
+
+const statusCounts = async (Model, match = {}, canonical = []) => {
   const rows = await Model.aggregate([
     { $match: match },
     { $group: { _id: "$status", count: { $sum: 1 } } },
   ]);
-  return Object.fromEntries(rows.map((r) => [r._id, r.count]));
+
+  const out = {};
+  for (const r of rows) {
+    const key = norm(r._id);
+    const name =
+      (key === "pending" && canonical.includes("Sent") && "Sent") ||
+      canonical.find((c) => norm(c) === key) ||
+      r._id;
+    out[name] = (out[name] || 0) + r.count;
+  }
+  return out;
 };
 
 // ---------------- Customers ----------------
@@ -339,6 +356,7 @@ const getStaffReport = async () => ({
 const getFinanceReport = () => financeStats(monthKeys(12));
 
 const getDashboard = async () => {
+    await syncAcceptedQuotations();
   const keys = monthKeys(6);
   const [customers, services, finance, requestStatus, quoteStatus, bookingStatus, requestsMonthly] =
     await Promise.all([
@@ -346,10 +364,11 @@ const getDashboard = async () => {
       serviceStats(),
       financeStats(keys),
       statusCounts(ServiceRequest),
-      statusCounts(Quotation),
-      statusCounts(Booking),
+      statusCounts(Quotation, {}, QUOTE_STATUSES),
+      statusCounts(Booking, {}, BOOKING_STATUSES),
       monthlyTotals(ServiceRequest, "createdAt", null, keys),
     ]);
+  const declined = await getUnresolvedDeclines();
 
   const active =
     (bookingStatus.Confirmed || 0) + (bookingStatus.Assigned || 0) + (bookingStatus["In Progress"] || 0);
@@ -368,6 +387,7 @@ const getDashboard = async () => {
       awaitingAssignment: bookingStatus.Confirmed || 0,
       activeBookings: active,
       completedBookings: bookingStatus.Completed || 0,
+      declinedJobs: declined.length,
       ...finance.summary,
     },
     requestsByMonth: requestsMonthly.map((m) => ({ month: m.month, requests: m.count })),

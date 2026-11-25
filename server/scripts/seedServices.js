@@ -76,11 +76,14 @@ const reshapeFaqs = (list) =>
       notes.push(note);
     };
 
-    if (typeof doc.category === "string" || isEmpty(doc.category)) {
-      const catName = (typeof doc.category === "string" && doc.category.trim()) || def?.category || "General";
+       if (typeof doc.category === "string" || isEmpty(doc.category)) {
+      const legacy = typeof doc.category === "string" ? doc.category.trim() : "";
+      // the 15 catalog services always get the category from the table above
+      const catName = def?.category || legacy || "General";
       const cat = await getCategory(catName);
-      put("category", cat._id, `category "${catName}" becomes a category reference`);
+      put("category", cat._id, `category ${legacy ? `"${legacy}" -> ` : ""}"${catName}"`);
     }
+    
     if (typeof doc.basePrice !== "number") {
       const v = typeof doc.price === "number" ? doc.price : def?.basePrice ?? 0;
       put("basePrice", v, `basePrice = ${v}${typeof doc.price === "number" ? " (from price)" : " (default)"}`);

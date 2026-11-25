@@ -84,10 +84,10 @@ const createQuotation = asyncHandler(async (req, res) => {
     fail(res, 400, "Start the review of this request before creating a quotation.");
   }
 
-  const existing = await Quotation.findOne({ request, status: { $in: ACTIVE_STATUSES } });
-  if (existing) {
-    fail(res, 409, `This request already has an active quotation (${existing.quoteId}).`);
-  }
+    const existing = await Quotation.findOne({
+    request,
+    status: { $in: ACTIVE_STATUSES.map((s) => new RegExp(`^${s}$`, "i")) },
+  });
 
   const data = await cleanQuoteInput(req.body, serviceRequest, res);
   const quoteId = await getNextId("QUO", "QUO");
