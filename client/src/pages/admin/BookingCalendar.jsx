@@ -20,7 +20,7 @@ import {
 } from "../../utils/adminHelpers";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const MAX_CHIPS = 3;
+const MAX_CHIPS = 6;
 const PROGRESS_ORDER = { "In Progress": 0, Assigned: 1, Completed: 2 };
 
 const monthStart = (date) => new Date(date.getFullYear(), date.getMonth(), 1);
@@ -40,21 +40,27 @@ const BookingCalendar = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const load = useCallback(async () => {
-    try {
-  const [bRes, uRes, dRes] = await Promise.all([
-        getBookings(),
-        getUsers({ role: "employee" }),
-        getDeclinedJobs().catch(() => null),
-      ]);
-      setBookings(bRes.data.data);
-      setEmployees(uRes.data.data);
-      setDeclined(dRes?.data?.data || []);
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Failed to load bookings");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  try {
+    const [bRes, dRes] = await Promise.all([
+      getBookings(),
+      getDeclinedJobs().catch(() => null),
+    ]);
+
+    setBookings(bRes.data.data);
+    setDeclined(dRes?.data?.data || []);
+  } catch (err) {
+    toast.error(err.response?.data?.message || "Failed to load bookings");
+  } finally {
+    setLoading(false);
+  }
+}, []);
+
+// the employee list rarely changes, so it is loaded once
+useEffect(() => {
+  getUsers({ role: "employee" })
+    .then((res) => setEmployees(res.data.data))
+    .catch(() => {});
+}, []);
 
   useEffect(() => {
     load();
@@ -138,7 +144,6 @@ const BookingCalendar = () => {
   }, [month]);
 
   const todayKey = dayKey(new Date());
-  const dayBookings = byDay[selectedDay] || [];
   const selected = bookings.find((b) => b._id === selectedId) || null;
   const progressBooking = bookings.find((b) => b._id === progressId) || null;
 
@@ -407,35 +412,7 @@ const BookingCalendar = () => {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white">
-            <div className="border-b border-slate-100 p-4">
-              <h2 className="text-base font-bold text-slate-900">
-                {selectedDay === todayKey ? "Today" : formatDate(`${selectedDay}T00:00:00`)}
-              </h2>
-            </div>
-            <div className="divide-y divide-slate-100">
-              {dayBookings.length === 0 && (
-                <p className="p-4 text-sm text-slate-500">No bookings on this day.</p>
-              )}
-              {dayBookings.map((b) => (
-                <button
-                  key={b._id}
-                  type="button"
-                  onClick={() => setSelectedId(b._id)}
-                  className="block w-full p-4 text-left hover:bg-slate-50"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-slate-900">
-                      {timeOrDash(b.scheduledStart)} to {timeOrDash(b.scheduledEnd)}
-                    </p>
-                    <BookingStatusBadge status={b.status} />
-                  </div>
-                  <p className="mt-1 truncate text-xs text-slate-500">{bookingLabel(b)}</p>
-                  <p className="mt-0.5 text-xs text-slate-400">{employeeName(b)}</p>
-                </button>
-              ))}
-            </div>
-          </div>
+          
         </div>
       </div>
 

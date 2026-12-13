@@ -352,9 +352,9 @@ const ServiceFormModal = ({ service, categories, onClose, onSaved }) => {
                   options={skillOptions}
                 />
               </div>
-              <p className="mt-1 text-xs text-slate-500">
-                Leave this empty: anyone whose skill matches this service's category can be assigned.
-                Add skills only when the service is narrower than its category.
+                            <p className="mt-1 text-xs text-slate-500">
+                Employees whose skill matches this service's category can always be assigned. Add
+                extra skills here to let people with other skills qualify too.
               </p>
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">

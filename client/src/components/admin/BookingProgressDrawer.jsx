@@ -106,18 +106,20 @@ const BookingProgressDrawer = ({ booking, onClose, onReassign }) => {
   }, [booking._id]);
 
   const req = bookingRequest(booking);
+  const completed = booking.status === "Completed" || data?.booking.status === "Completed";
   const milestones = data
     ? [
         data.assignment?.response === "Accepted",
         !!data.booking.serviceStartedAt,
         data.gate.before && data.gate.during && data.gate.after && data.gate.note,
-        booking.status === "Completed",
-        data.booking.customerSignedOff,
+        completed,
       ]
     : [];
-  const percent = milestones.length
-    ? Math.round((milestones.filter(Boolean).length / milestones.length) * 100)
-    : 0;
+  const percent = completed
+    ? 100
+    : milestones.length
+      ? Math.round((milestones.filter(Boolean).length / milestones.length) * 100)
+      : 0;
 
   return (
     <>
@@ -194,7 +196,7 @@ const BookingProgressDrawer = ({ booking, onClose, onReassign }) => {
                   <Pill ok={data.assignment?.response === "Accepted"}>Accepted</Pill>
                   <Pill ok={!!data.booking.serviceStartedAt}>Started</Pill>
                   <Pill ok={booking.status === "Completed"}>Completed</Pill>
-                  <Pill ok={data.booking.customerSignedOff}>Customer sign-off</Pill>
+                  
                 </div>
                 <p className="mt-3 text-xs text-slate-500">Needed before the job can be completed:</p>
                 <div className="mt-1 flex flex-wrap gap-2">
@@ -203,9 +205,25 @@ const BookingProgressDrawer = ({ booking, onClose, onReassign }) => {
                   <Pill ok={data.gate.after}>After photo</Pill>
                   <Pill ok={data.gate.note}>Work note</Pill>
                 </div>
-                {data.booking.issueFlagged && (
-                  <p className="mt-3 rounded-lg bg-amber-50 p-2 text-xs text-amber-800">
-                    The customer flagged an issue on sign-off.
+
+              </Section>
+
+                            <Section title="Customer confirmation">
+                {data.booking.issueFlagged ? (
+                  <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                    <p className="font-semibold">The customer reported an issue</p>
+                    {data.booking.signoffNote && <p className="mt-1">{data.booking.signoffNote}</p>}
+                    <p className="mt-1 text-xs">{when(data.booking.customerSignedOffAt)}</p>
+                  </div>
+                ) : data.booking.customerSignedOff ? (
+                  <p className="text-sm text-green-700">
+                    The customer confirmed the work on {when(data.booking.customerSignedOffAt)}.
+                  </p>
+                ) : (
+                  <p className="text-sm text-slate-500">
+                    {completed
+                      ? "Waiting for the customer to confirm. This does not delay the invoice."
+                      : "The customer can confirm once the work is completed."}
                   </p>
                 )}
               </Section>

@@ -11,6 +11,7 @@ import BookingCalendar from "../pages/admin/BookingCalendar";
 import InvoiceList from "../pages/admin/InvoiceList";
 import Reports from "../pages/admin/Reports";
 import Registrations from "../pages/admin/Registrations"
+import Reviews from "../pages/admin/Reviews";
 
 const AdminRoutes = () => (
   <Routes>
@@ -28,6 +29,7 @@ const AdminRoutes = () => (
       <Route path="invoices" element={<InvoiceList />} />
       <Route path="reports" element={<Reports />} />
       <Route path="registrations" element={<Registrations />} />
+      <Route path="reviews" element={<Reviews />} />
       <Route
         path="*"
         element={<p className="text-sm text-slate-500">This page does not exist.</p>}

@@ -76,6 +76,8 @@ const NotificationBell = () => {
   const boxRef = useRef(null);
 
   const load = useCallback(async () => {
+        if (document.hidden) return;
+        
     try {
       const res = await getNotifications();
       setItems(res.data.data);

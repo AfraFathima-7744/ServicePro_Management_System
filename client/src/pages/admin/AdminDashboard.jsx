@@ -149,6 +149,7 @@ const AdminDashboard = () => {
       count: kpis.overdueCount,
       to: "/admin/invoices",
     },
+        { label: "Reviews waiting for approval", count: kpis.pendingReviews || 0, to: "/admin/reviews" },
   ].filter((a) => a.count > 0);
 
   return (

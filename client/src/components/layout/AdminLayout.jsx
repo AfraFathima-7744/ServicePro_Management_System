@@ -12,6 +12,7 @@ import {
   TrendingUp,
   UserPlus,
   Users,
+  Star,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
@@ -32,6 +33,7 @@ const navItems = [
   { to: "/admin/invoices", label: "Invoices", icon: Receipt },
   { to: "/admin/reports", label: "Reports", icon: TrendingUp },
   { to: "/admin/registrations", label: "Registrations", icon: UserPlus },
+  { to: "/admin/reviews", label: "Reviews", icon: Star },
 ];
 
 const AdminLayout = () => {

@@ -25,3 +25,10 @@ export const LOGO = {
   // Used on the mobile header in light theme.
   onLight: "/brand/logo-on-dark.png",
 };
+
+export const COMPANY = {
+  name: "ServicePro Verified Experts & Management",
+  legal: "ServicePro Engineering Ltd.",
+  terms:
+    "This invoice serves as the official receipt for certified property maintenance work completed under ServicePro Quality Assurance. All workmanship is covered by our 30-Day Service Guarantee.",
+};

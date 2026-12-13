@@ -165,18 +165,31 @@ export const findEmployeeConflict = (bookings, employeeId, bookingId, start, end
 export const skillKey = (s) =>
   String(s ?? "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
 
-// A service needs its extra skills if it lists any, otherwise the skill of its category
-export const requiredSkillsFor = (service) => {
-  const extra = (service?.requiredSkills || []).filter(Boolean);
-  if (extra.length) return extra;
-  const category = service?.category?.name;
-  return category ? [category] : [];
+const hasWords = (text, part) => Boolean(part) && ` ${text} `.includes(` ${part} `);
+const sameArea = (a, b) => Boolean(a) && Boolean(b) && (a === b || hasWords(a, b) || hasWords(b, a));
+
+const serviceSkillKeys = (service) => [
+  ...new Set(
+    [service?.category?.name, service?.name, ...(service?.requiredSkills || [])]
+      .map(skillKey)
+      .filter(Boolean)
+  ),
+];
+
+export const canDoService = (service, employee) => {
+  const needed = serviceSkillKeys(service);
+  if (needed.length === 0) return true;
+  const have = (employee?.skills || []).map(skillKey).filter(Boolean);
+  return have.some((h) => needed.some((n) => sameArea(h, n)));
 };
 
-export const missingSkills = (service, employee) => {
-  const have = new Set((employee?.skills || []).map(skillKey));
-  return requiredSkillsFor(service).filter((s) => !have.has(skillKey(s)));
-};
+export const requiredSkillsFor = (service) =>
+  [service?.category?.name, ...(service?.requiredSkills || [])].filter(Boolean);
+
+export const missingSkills = (service, employee) =>
+  canDoService(service, employee)
+    ? []
+    : [service?.category?.name || service?.name || "a matching skill"];
 
 export const INVOICE_STATUS = {
   Unpaid: "bg-amber-100 text-amber-700",

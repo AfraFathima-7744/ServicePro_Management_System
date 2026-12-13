@@ -119,7 +119,7 @@ const Registrations = () => {
   };
 
   const openApprove = () => {
-    setSkills(selected.user?.skills || []);
+        setSkills([...new Set([...(selected.user?.skills || []), selected.skillCategory?.name].filter(Boolean))]);
     setMode("approve");
   };
 
