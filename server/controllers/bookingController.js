@@ -1,13 +1,13 @@
 const Booking = require("../models/Booking");
 const asyncHandler = require("../utils/asyncHandler");
-const { syncAcceptedQuotations } = require("../services/bookingService");
+const { kickBookingSync } = require("../services/bookingService");
 const { buildProgress, getStoredPhoto } = require("../services/progressService");
 const mongoose = require("mongoose");
 const { getUnresolvedDeclines } = require("../services/declineService");
-
 const CUSTOMER = "firstName lastName email phone";
 const SERVICE = "name durationHrs requiredSkills category";
 const categoryPopulate = { path: "category", select: "name" };
+const { kickInvoiceSync } = require("../services/invoiceService");
 
 const bookingPopulate = [
   {
@@ -61,7 +61,8 @@ const withDisplayData = (doc) => {
 
 // @route GET /api/admin/bookings
 const getBookings = asyncHandler(async (req, res) => {
-  await syncAcceptedQuotations();
+  kickBookingSync();
+  kickInvoiceSync();
 
   const filter = {};
   if (req.query.status) {

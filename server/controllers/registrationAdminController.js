@@ -1,6 +1,7 @@
 const EmployeeProfile = require("../models/EmployeeProfile");
 const User = require("../models/User");
 const asyncHandler = require("../utils/asyncHandler");
+const Category = require("../models/Category");
 
 const STATUSES = ["Pending Approval", "Approved", "Rejected"];
 const IMAGE_FIELDS = {
@@ -95,6 +96,14 @@ const approveRegistration = asyncHandler(async (req, res) => {
 
   const skills = cleanSkills(req.body.skills, res);
 
+    // never leave an approved employee without the skill they registered with
+  const registered = (await Category.findById(profile.skillCategory).select("name").lean())?.name;
+  const finalSkills = [
+    ...new Set(
+      (skills && skills.length ? skills : [...(user.skills || []), registered]).filter(Boolean)
+    ),
+  ];
+
   const update = {
     registrationStatus: "Approved",
     reviewedBy: req.user._id,
@@ -113,8 +122,7 @@ const approveRegistration = asyncHandler(async (req, res) => {
   }
   if (!saved) fail(res, 500, "Could not create an employee ID. Please try again.");
 
-  const userUpdate = { isActive: true };
-  if (skills) userUpdate.skills = skills;
+    const userUpdate = { isActive: true, skills: finalSkills };
   await User.findByIdAndUpdate(profile.user, { $set: userUpdate });
 
   res.json({ success: true, data: { _id: saved._id, employeeId: saved.employeeId } });

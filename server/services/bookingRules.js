@@ -30,21 +30,38 @@ const getServiceForBooking = async (booking) => {
   return (request && (await withCategory(Service.findById(request.service)))) || null;
 };
 
-// "Electrical & Security" and "electrical and security" are the same skill
 const skillKey = (s) =>
   String(s ?? "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
 
-// A service needs its extra skills if it lists any, otherwise the skill of its category
-const requiredSkillsFor = (service) => {
-  const extra = (service?.requiredSkills || []).filter(Boolean);
-  if (extra.length) return extra;
-  const category = service?.category?.name;
-  return category ? [category] : [];
+// "cleaning" and "sofa cleaning" share a whole word, so they belong to the same area
+const hasWords = (text, part) => Boolean(part) && ` ${text} `.includes(` ${part} `);
+const sameArea = (a, b) => Boolean(a) && Boolean(b) && (a === b || hasWords(a, b) || hasWords(b, a));
+
+// Everything that describes a service: its category, its own name, and any extra skills
+const serviceSkillKeys = (service) => [
+  ...new Set(
+    [service?.category?.name, service?.name, ...(service?.requiredSkills || [])]
+      .map(skillKey)
+      .filter(Boolean)
+  ),
+];
+
+// An employee can take a service when ANY of their skills matches ANY of those words
+const canDoService = (service, employee) => {
+  const needed = serviceSkillKeys(service);
+  if (needed.length === 0) return true;
+  const have = (employee?.skills || []).map(skillKey).filter(Boolean);
+  return have.some((h) => needed.some((n) => sameArea(h, n)));
 };
 
-const missingSkills = (service, employee) => {
-  const have = new Set((employee?.skills || []).map(skillKey));
-  return requiredSkillsFor(service).filter((s) => !have.has(skillKey(s)));
-};
+// What the screens show
+const requiredSkillsFor = (service) =>
+  [service?.category?.name, ...(service?.requiredSkills || [])].filter(Boolean);
 
-module.exports = { findConflict, getServiceForBooking, missingSkills, requiredSkillsFor, skillKey };
+// Same name as before, so the assign controllers and the assign window keep working
+const missingSkills = (service, employee) =>
+  canDoService(service, employee)
+    ? []
+    : [service?.category?.name || service?.name || "a matching skill"];
+
+module.exports = { findConflict, getServiceForBooking, missingSkills, requiredSkillsFor, skillKey, canDoService };

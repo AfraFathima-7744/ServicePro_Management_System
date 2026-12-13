@@ -44,6 +44,7 @@ const bookingSchema = new mongoose.Schema(
     cancelledAt: { type: Date },
     cancellationReason: { type: String, default: "" },
     customerSignedOff: { type: Boolean, default: false },
+    signoffNote: { type: String, default: ""},
     customerSignedOffAt: { type: Date },
 
     // Saved by the employee flow (Dev C)

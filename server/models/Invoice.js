@@ -12,6 +12,7 @@ const invoiceItemSchema = new mongoose.Schema(
 const invoiceSchema = new mongoose.Schema(
   {
     invoiceNo: { type: String, required: true, unique: true },
+    invoiceNumber: { type: String },
     booking: { type: mongoose.Schema.Types.ObjectId, ref: "Booking", required: true, unique: true },
     items: [invoiceItemSchema],
     subtotal: { type: Number, required: true },

@@ -77,4 +77,7 @@ const syncAcceptedQuotations = () => {
   return running;
 };
 
-module.exports = { createBookingFromQuote, syncAcceptedQuotations };
+const backgroundJob = require("../utils/backgroundJob");
+const kickBookingSync = backgroundJob(syncAcceptedQuotations, 10000, "booking sync");
+
+module.exports = { createBookingFromQuote, syncAcceptedQuotations, kickBookingSync };

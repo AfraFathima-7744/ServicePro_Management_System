@@ -11,6 +11,20 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+const { kickInvoiceSync } = require("./services/invoiceService");
+const { kickBookingSync } = require("./services/bookingService");
+const { kickNotificationSync } = require("./controllers/notificationController");
+
+// Reading invoices starts the check in the background and answers straight away
+const ensureInvoices = (req, res, next) => {
+  if (req.method === "GET") kickInvoiceSync();
+  next();
+};
+
+app.use("/api/admin/invoices", ensureInvoices);
+app.use("/api/invoices", ensureInvoices);
+
 app.use(express.urlencoded({ extended: true }));
 if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
@@ -38,6 +52,8 @@ app.use("/api/admin/reports", require("./routes/reportRoutes"));
 app.use("/api/admin/notifications", require("./routes/notificationRoutes"));
 app.use("/api/admin/registrations", require("./routes/registrationAdminRoutes"));
 app.use("/api/admin/booking-progress", require("./routes/bookingProgressRoutes"));
+app.use("/api/admin/reviews", require("./routes/reviewAdminRoutes"));
+app.use("/api/admin/company", require("./routes/companyRoutes"));
 
 
 // Error handling — ALWAYS LAST
@@ -53,3 +69,13 @@ const expireOldQuotes = require("./utils/expireQuotes");
 // ...after connectDB();
 setInterval(expireOldQuotes, 60 * 60 * 1000); // every hour
 expireOldQuotes(); // also run once on startup
+
+// All background checks run on one timer, one at a time, and never make a page wait
+const runBackgroundChecks = () => {
+  kickBookingSync();
+  kickInvoiceSync();
+  kickNotificationSync();
+};
+
+setInterval(runBackgroundChecks, 20 * 1000);
+setTimeout(runBackgroundChecks, 5 * 1000);

@@ -3,6 +3,7 @@ const Payment = require("../models/Payment");
 const asyncHandler = require("../utils/asyncHandler");
 const getNextId = require("../utils/getNextId");
 const logAction = require("../utils/logAction");
+const servedByFor = require("../utils/servedBy");
 
 const METHODS = ["Cash", "Bank Transfer", "Card Reference"];
 
@@ -29,6 +30,13 @@ const invoicePopulate = {
       ],
     },
   },
+};
+
+// the detail view also needs the employee who did the work
+const detailPopulate = {
+  path: "booking",
+  select: "bookingId status quotation employee",
+  populate: [invoicePopulate.populate, { path: "employee", select: "firstName lastName phone" }],
 };
 
 const paidTotals = async (invoiceIds) => {
@@ -63,7 +71,7 @@ const getInvoices = asyncHandler(async (req, res) => {
 
 // @route GET /api/admin/invoices/:id
 const getInvoiceById = asyncHandler(async (req, res) => {
-  const invoice = await Invoice.findById(req.params.id).populate(invoicePopulate);
+    const invoice = await Invoice.findById(req.params.id).populate(detailPopulate);
   if (!invoice) fail(res, 404, "Invoice not found");
 
   const payments = await Payment.find({ invoice: invoice._id })
@@ -73,6 +81,8 @@ const getInvoiceById = asyncHandler(async (req, res) => {
   const paid = payments.reduce((sum, p) => sum + toCents(p.amount), 0) / 100;
   const data = withMoney(invoice, paid);
   data.payments = payments;
+
+    data.servedBy = await servedByFor(invoice.booking?.employee, { includePhone: true });
 
   res.json({ success: true, data });
 });

@@ -7,7 +7,8 @@ const Invoice = require("../models/Invoice");
 const Payment = require("../models/Payment");
 const { syncAcceptedQuotations } = require("./bookingService");
 const { getUnresolvedDeclines } = require("./declineService");
-
+const { syncInvoicesForCompletedBookings } = require("./invoiceService");
+const Review = require("../models/Review");
 
 // Month buckets use this timezone. Override with REPORT_TIMEZONE in .env if needed.
 const TZ = process.env.REPORT_TIMEZONE || "Asia/Colombo";
@@ -208,28 +209,39 @@ const serviceStats = async () => {
 
 // ---------------- Staff ----------------
 const staffStats = async () => {
-  const [employees, rows] = await Promise.all([
+  const [employees, rows, ratingRows] = await Promise.all([
     User.find({ role: "employee" }).select("firstName lastName email skills isActive"),
     Booking.aggregate([
-      { $match: { employee: { $ne: null }, status: { $ne: "Cancelled" } } },
+      {
+        $match: {
+          employee: { $ne: null },
+          $expr: { $ne: [{ $toLower: "$status" }, "cancelled"] },
+        },
+      },
       {
         $group: {
           _id: "$employee",
           assigned: { $sum: 1 },
-          completed: { $sum: { $cond: [{ $eq: ["$status", "Completed"] }, 1, 0] } },
+          completed: { $sum: { $cond: [{ $eq: [{ $toLower: "$status" }, "completed"] }, 1, 0] } },
           hours: {
             $sum: { $divide: [{ $subtract: ["$scheduledEnd", "$scheduledStart"] }, 3600000] },
           },
         },
       },
     ]),
+    Review.aggregate([
+      { $match: { status: /^approved$/i, employee: { $ne: null } } },
+      { $group: { _id: "$employee", avg: { $avg: "$rating" }, count: { $sum: 1 } } },
+    ]),
   ]);
 
   const map = Object.fromEntries(rows.map((r) => [String(r._id), r]));
+  const ratings = Object.fromEntries(ratingRows.map((r) => [String(r._id), r]));
 
   return employees
     .map((e) => {
       const r = map[String(e._id)] || {};
+      const rate = ratings[String(e._id)];
       return {
         employeeId: e._id,
         name: `${e.firstName} ${e.lastName}`,
@@ -240,7 +252,8 @@ const staffStats = async () => {
         completed: r.completed || 0,
         hoursScheduled: round2(r.hours || 0),
         attendanceHours: null, // filled in once the attendance model is merged
-        averageRating: null, // filled in once the review model is merged
+        averageRating: rate ? Math.round(rate.avg * 10) / 10 : null,
+        reviewCount: rate ? rate.count : 0,
       };
     })
     .sort((a, b) => b.completed - a.completed || b.assigned - a.assigned);
@@ -357,6 +370,7 @@ const getFinanceReport = () => financeStats(monthKeys(12));
 
 const getDashboard = async () => {
     await syncAcceptedQuotations();
+    await syncInvoicesForCompletedBookings();
   const keys = monthKeys(6);
   const [customers, services, finance, requestStatus, quoteStatus, bookingStatus, requestsMonthly] =
     await Promise.all([
@@ -368,6 +382,7 @@ const getDashboard = async () => {
       statusCounts(Booking, {}, BOOKING_STATUSES),
       monthlyTotals(ServiceRequest, "createdAt", null, keys),
     ]);
+      const pendingReviews = await Review.countDocuments({ status: /^pending$/i });
   const declined = await getUnresolvedDeclines();
 
   const active =
@@ -389,6 +404,7 @@ const getDashboard = async () => {
       completedBookings: bookingStatus.Completed || 0,
       declinedJobs: declined.length,
       ...finance.summary,
+      pendingReviews,
     },
     requestsByMonth: requestsMonthly.map((m) => ({ month: m.month, requests: m.count })),
     revenueByMonth: finance.monthly,

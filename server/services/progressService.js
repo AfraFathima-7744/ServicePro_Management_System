@@ -209,7 +209,12 @@ const buildProgress = async (booking) => {
   checklist.forEach((c) => c.completedAt && add(c.completedAt, "task", `Task completed: ${c.title}`));
   add(booking.serviceStartedAt, "start", "Work started");
   add(booking.serviceCompletedAt, "done", "Work completed");
-  add(booking.customerSignedOffAt, "signoff", "Customer signed off");
+    add(
+    booking.customerSignedOffAt,
+    "signoff",
+    booking.signoff === "Issue Flagged" ? "Customer reported an issue" : "Customer confirmed the work",
+    booking.signoff === "Issue Flagged" ? booking.signoffNote || "" : ""
+  );
   events.sort((a, b) => new Date(a.at) - new Date(b.at));
 
   return {
@@ -223,6 +228,8 @@ const buildProgress = async (booking) => {
       serviceCompletedAt: booking.serviceCompletedAt,
       customerSignedOff: !!booking.customerSignedOff || booking.signoff === "Signed Off",
       issueFlagged: booking.signoff === "Issue Flagged",
+      customerSignedOffAt: booking.customerSignedOffAt,
+      signoffNote: booking.signoffNote || "",
     },
     employee: employee
       ? { _id: employee._id, name: fullName(employee), phone: employee.phone || "", email: employee.email || "" }
@@ -247,5 +254,7 @@ const buildProgress = async (booking) => {
     timeline: events,
   };
 };
+
+
 
 module.exports = { buildProgress, getStoredPhoto };
