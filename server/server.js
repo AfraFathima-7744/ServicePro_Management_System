@@ -54,7 +54,7 @@ app.use("/api/admin/registrations", require("./routes/registrationAdminRoutes"))
 app.use("/api/admin/booking-progress", require("./routes/bookingProgressRoutes"));
 app.use("/api/admin/reviews", require("./routes/reviewAdminRoutes"));
 app.use("/api/admin/company", require("./routes/companyRoutes"));
-
+require("./modules")(app);
 
 // Error handling — ALWAYS LAST
 app.use(notFound);
