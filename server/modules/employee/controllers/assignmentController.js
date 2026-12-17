@@ -8,8 +8,8 @@
 
 const mongoose = require("mongoose");
 
-const Booking = require("../models/Booking");
-const AssignmentResponse = require("../models/AssignmentResponse");
+const Booking = require("../../../models/Booking");
+const AssignmentResponse = require("../../../models/AssignmentResponse");
 const { canonicalStatus } = require("../utils/bookingStatus");
 
 const respondToJob = async (req, res) => {

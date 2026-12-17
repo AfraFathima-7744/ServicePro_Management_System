@@ -3,7 +3,7 @@ const express = require("express");
 
 //Import authentication middleware.
 
-const { protect, employeeOnly } = require("../middleware/authMiddleware");
+const { protect, employeeOnly } = require("../../../middleware/authMiddleware");
 
 //Import checklist controller functions.
 

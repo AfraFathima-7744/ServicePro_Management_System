@@ -3,7 +3,7 @@ const express = require("express");
 const router = express.Router();
 
 // Protect routes and allow only employees.
-const { protect, employeeOnly } = require("../middleware/authMiddleware");
+const { protect, employeeOnly } = require("../../../middleware/authMiddleware");
 
 // Import note controller functions.
 const {

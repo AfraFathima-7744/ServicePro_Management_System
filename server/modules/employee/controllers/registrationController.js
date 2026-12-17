@@ -9,8 +9,8 @@
 // if admin needs to see them.
 
 const bcrypt = require("bcryptjs");
-const EmployeeProfile = require("../models/EmployeeProfile");
-const User = require("../models/User");
+const EmployeeProfile = require("../../../models/EmployeeProfile");
+const User = require("../../../models/User");
 const { checkEmail } = require("../utils/emailCheck");
 const { resolveSelection } = require("../utils/skillCatalog");
 

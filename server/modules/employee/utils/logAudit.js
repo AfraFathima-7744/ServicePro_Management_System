@@ -3,7 +3,7 @@
 // MODEL: models/AuditLog.js (schema is shared with Dev 2's admin audit screen).
 // RULE: this must NEVER break the main action. If writing the log fails, only log to console.
 
-const AuditLog = require("../models/AuditLog");
+const AuditLog = require("../../../models/AuditLog");
 
 const toText = (value) => {
   if (value === undefined || value === null) return "";

@@ -7,9 +7,9 @@
 
 const mongoose = require("mongoose");
 
-const ChecklistItem = require("../models/ChecklistItem");
-const Booking = require("../models/Booking");
-const AssignmentResponse = require("../models/AssignmentResponse");
+const ChecklistItem = require("../../../models/ChecklistItem");
+const Booking = require("../../../models/Booking");
+const AssignmentResponse = require("../../../models/AssignmentResponse");
 const logAudit = require("../utils/logAudit");
 const { canonicalStatus } = require("../utils/bookingStatus");
 

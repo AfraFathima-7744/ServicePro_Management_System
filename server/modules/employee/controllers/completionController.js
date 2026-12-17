@@ -9,8 +9,8 @@
 
 const mongoose = require("mongoose");
 
-const JobPhoto = require("../models/JobPhoto");
-const JobNote = require("../models/JobNote");
+const JobPhoto = require("../../../models/JobPhoto");
+const JobNote = require("../../../models/JobNote");
 
 // Required photo stages for completing a job
 const REQUIRED_STAGES = ["Before", "In Progress", "After"];

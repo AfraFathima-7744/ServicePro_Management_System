@@ -1,6 +1,6 @@
 
 const express = require("express");
-const { protect, employeeOnly } = require("../middleware/authMiddleware");
+const { protect, employeeOnly } = require("../../../middleware/authMiddleware");
 const { uploadJobPhoto } = require("../middleware/uploadMiddleware");
 
 const {

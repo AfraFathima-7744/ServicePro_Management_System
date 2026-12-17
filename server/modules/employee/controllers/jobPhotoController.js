@@ -1,6 +1,6 @@
 
 const mongoose = require("mongoose");
-const JobPhoto = require("../models/JobPhoto");
+const JobPhoto = require("../../../models/JobPhoto");
 
 const STAGES = ["Before", "In Progress", "After"];
 

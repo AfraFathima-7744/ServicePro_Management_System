@@ -2,7 +2,7 @@
  
 
 const mongoose = require("mongoose");
-const JobNote = require("../models/JobNote");
+const JobNote = require("../../../models/JobNote");
 
 // POST /api/notes   body: { bookingId, type, text }
 const createNote = async (req, res) => {

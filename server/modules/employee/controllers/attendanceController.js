@@ -7,8 +7,8 @@
 // HANDOFF: GET /history is the employee's own report. Admin / reports read the same attendances data.
 // TODO(confirm): admin report endpoint waits for the admin role value (Dev_B enum says "admin", our users say "EMPLOYEE").
 
-const Attendance = require("../models/Attendance");
-const Booking = require("../models/Booking");
+const Attendance = require("../../../models/Attendance");
+const Booking = require("../../../models/Booking");
 const { statusIn } = require("../utils/bookingStatus");
 
 // Convert a Date to Sri Lanka local date (YYYY-MM-DD)

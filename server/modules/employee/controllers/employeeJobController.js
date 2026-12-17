@@ -14,14 +14,14 @@
 
 const mongoose = require("mongoose");
 
-const Booking = require("../models/Booking");
-const AssignmentResponse = require("../models/AssignmentResponse");
+const Booking = require("../../../models/Booking");
+const AssignmentResponse = require("../../../models/AssignmentResponse");
 const { canonicalStatus, statusIn } = require("../utils/bookingStatus");
 // Models below must be loaded so populate() can find them.
-require("../models/Quotation");
-require("../models/ServiceRequest");
-require("../models/Service");
-require("../models/User");
+require("../../../models/Quotation");
+require("../../../models/ServiceRequest");
+require("../../../models/Service");
+require("../../../models/User");
 
 const VISIBLE_STATUSES = statusIn("Assigned", "In Progress", "Completed");
 

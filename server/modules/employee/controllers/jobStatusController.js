@@ -39,11 +39,11 @@ not here.
 
 const mongoose = require("mongoose");
 
-const Booking = require("../models/Booking");
-const Attendance = require("../models/Attendance");
-const JobPhoto = require("../models/JobPhoto");
+const Booking = require("../../../models/Booking");
+const Attendance = require("../../../models/Attendance");
+const JobPhoto = require("../../../models/JobPhoto");
 const logAudit = require("../utils/logAudit");
-const AssignmentResponse = require("../models/AssignmentResponse");
+const AssignmentResponse = require("../../../models/AssignmentResponse");
 const { checkCompletion } = require("./completionController");
 const { canonicalStatus, statusIn, writeStatus } = require("../utils/bookingStatus");
 const { createInvoiceForBooking } = require("../utils/invoiceHelper");
