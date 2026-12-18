@@ -8,4 +8,5 @@ module.exports = (mount) => {
   mount("/api/bookings", routes("bookingRoutes"));
   mount("/api/reviews", routes("reviewRoutes"));
   mount("/api/notifications", routes("notificationRoutes"));
+  mount("/api/invoices", routes("invoiceRoutes"));
 };
