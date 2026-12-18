@@ -60,4 +60,13 @@ const authorize = (...roles) => {
   };
 };
 
-module.exports = { protect, authorize };
+const employeeOnly = (req, res, next) => {
+  const role = String(req.user?.role || "").toLowerCase();
+
+  if (role !== "employee" || req.user.isActive === false) {
+    return res.status(403).json({ success: false, message: "Access denied" });
+  }
+  next();
+};
+
+module.exports = { protect, authorize, employeeOnly };
