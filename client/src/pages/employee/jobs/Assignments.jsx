@@ -26,14 +26,14 @@ import {
   LuPhone,
 } from "react-icons/lu";
 
-import { getMyJobs, USING_DEMO_DATA } from "../../services/jobService";
+import { getMyJobs, USING_DEMO_DATA } from "../../../services/jobService";
 import {
   groupOf,
   isNewAssignment as isNew,
   isDeclined,
   getListJobs,
   getCounts,
-} from "../../utils/jobStats";
+} from "../../../utils/jobStats";
 
 const TABS = [
   { key: "all", label: "All" },

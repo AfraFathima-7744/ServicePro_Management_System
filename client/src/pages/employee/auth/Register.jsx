@@ -19,15 +19,15 @@ import {
   LuWrench,
   LuZap,
 } from "react-icons/lu";
-import api from "../../services/api";
-import { isValidEmail } from "../../utils/validators";
-import { suggestEmail } from "../../utils/emailTypos";
-import AuthShell from "../../components/auth/AuthShell";
+import api from "../../../services/api";
+import { isValidEmail } from "../../../utils/validators";
+import { suggestEmail } from "../../../utils/emailTypos";
+import AuthShell from "../../../components/auth/AuthShell";
 import {
   TextField,
   PasswordField,
   FileField,
-} from "../../components/auth/AuthFields";
+} from "../../../components/auth/AuthFields";
 
 const phoneRegex = /^\+?\d{9,15}$/;
 const nicRegex = /^(\d{9}[VvXx]|\d{12})$/;

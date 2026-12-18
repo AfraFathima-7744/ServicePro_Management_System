@@ -24,11 +24,11 @@ import {
   LuTrash2,
 } from "react-icons/lu";
 
-import { useAuth } from "../../context/AuthContext";
-import api from "../../services/api";
-import useMyReviews from "../../hooks/useMyReviews";
-import RatingBadge from "../../components/ratings/RatingBadge";
-import ReviewsSection from "../../components/ratings/ReviewsSection";
+import { useAuth } from "../../../context/AuthContext";
+import api from "../../../services/api";
+import useMyReviews from "../../../hooks/useMyReviews";
+import RatingBadge from "../../../components/ratings/RatingBadge";
+import ReviewsSection from "../../../components/ratings/ReviewsSection";
 
 const phoneRegex = /^\+?\d{9,15}$/;
 const MAX_PHOTO_SIZE = 3 * 1024 * 1024;

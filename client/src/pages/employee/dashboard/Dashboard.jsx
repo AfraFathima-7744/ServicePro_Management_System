@@ -11,12 +11,12 @@ import { Link } from "react-router-dom";
 
 import { LuArrowRight, LuRefreshCw } from "react-icons/lu";
 
-import RatingSummaryCard from "../../components/ratings/RatingSummaryCard";
+import RatingSummaryCard from "../../../components/ratings/RatingSummaryCard";
 
-import { getMyJobs } from "../../services/jobService";
-import { getToday } from "../../services/attendanceService";
-import { isNewAssignment, getCountableJobs } from "../../utils/jobStats";
-import { useAuth } from "../../context/AuthContext";
+import { getMyJobs } from "../../../services/jobService";
+import { getToday } from "../../../services/attendanceService";
+import { isNewAssignment, getCountableJobs } from "../../../utils/jobStats";
+import { useAuth } from "../../../context/AuthContext";
 
 const REFRESH_MS = 60 * 1000;
 const jobId = (job) => String(job.id ?? job._id ?? job.bookingId ?? "");

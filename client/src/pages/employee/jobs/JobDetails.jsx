@@ -33,14 +33,14 @@ import {
   completeJob,
   respondToJob,
   USING_DEMO_DATA,
-} from "../../services/jobService";
-import api from "../../services/api";
-import { getPhotos } from "../../services/photoService";
-import { getCompletionGate } from "../../services/completionService";
-import { getChecklist, updateChecklistItem } from "../../services/checklistService";
+} from "../../../services/jobService";
+import api from "../../../services/api";
+import { getPhotos } from "../../../services/photoService";
+import { getCompletionGate } from "../../../services/completionService";
+import { getChecklist, updateChecklistItem } from "../../../services/checklistService";
 
-import PhotoUploader from "../../components/photos/PhotoUploader";
-import NotesPanel from "../../components/notes/NotesPanel";
+import PhotoUploader from "../../../components/photos/PhotoUploader";
+import NotesPanel from "../../../components/notes/NotesPanel";
 
 const formatWhen = (value) => {
   if (!value) return "Schedule to be confirmed";

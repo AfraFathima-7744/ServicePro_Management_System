@@ -13,8 +13,8 @@ import {
   clockIn,
   clockOut,
   getHistory,
-} from "../../services/attendanceService";
-import { getMyJobs } from "../../services/jobService";
+} from "../../../services/attendanceService";
+import { getMyJobs } from "../../../services/jobService";
 
 // Format time using Sri Lanka timezone
 const formatTime = (iso) =>

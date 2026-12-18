@@ -3,10 +3,10 @@
 
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
-import AuthShell from "../../components/auth/AuthShell";
-import { TextField, PasswordField } from "../../components/auth/AuthFields";
-import { isValidEmail, normalizeEmail } from "../../utils/validators";
+import { useAuth } from "../../../context/AuthContext";
+import AuthShell from "../../../components/auth/AuthShell";
+import { TextField, PasswordField } from "../../../components/auth/AuthFields";
+import { isValidEmail, normalizeEmail } from "../../../utils/validators";
 
 function Login() {
   const { user, login } = useAuth();
