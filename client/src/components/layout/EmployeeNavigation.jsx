@@ -7,7 +7,7 @@ import {
   LuLayoutDashboard,
   LuClipboardList,
   LuClock,
-  LuReceiptText,
+  
   LuUserRound,
 } from "react-icons/lu";
 import { useTheme } from "../../context/ThemeContext";
@@ -20,33 +20,11 @@ function EmployeeNavigation() {
       ? "/images/servicepro-logo-dark.png"
       : "/images/servicepro-logo-light.png";
 
-  const navigationItems = [
-    {
-      label: "Dashboard",
-      path: "/",
-      icon: LuLayoutDashboard,
-      end: true,
-    },
-    {
-      label: "Assignments",
-      path: "/assignments",
-      icon: LuClipboardList,
-    },
-    {
-      label: "Attendance",
-      path: "/attendance",
-      icon: LuClock,
-    },
-    {
-      label: "Invoices",
-      path: "/invoices",
-      icon: LuReceiptText,
-    },
-    {
-      label: "Profile",
-      path: "/profile",
-      icon: LuUserRound,
-    },
+    const navigationItems = [
+    { label: "Dashboard", path: "/employee", icon: LuLayoutDashboard, end: true },
+    { label: "Assignments", path: "/employee/assignments", icon: LuClipboardList },
+    { label: "Attendance", path: "/employee/attendance", icon: LuClock },
+    { label: "Profile", path: "/employee/profile", icon: LuUserRound },
   ];
 
   const navLinkClass = ({ isActive }) =>

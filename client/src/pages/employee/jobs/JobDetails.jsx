@@ -555,7 +555,7 @@ function JobDetails() {
       <main className="min-h-screen bg-page px-4 pt-6 text-ink">
         <div className="mx-auto max-w-2xl">
           <Link
-            to="/assignments"
+            to="/employee/assignments"
             className="inline-flex items-center gap-2 text-sm text-muted hover:text-ink"
           >
             <LuArrowLeft />
@@ -603,7 +603,7 @@ function JobDetails() {
       <div className="mx-auto max-w-5xl">
         {/* Back navigation */}
         <Link
-          to="/assignments"
+          to="/employee/assignments"
           className="inline-flex items-center gap-2 text-sm text-muted hover:text-ink"
         >
           <LuArrowLeft />

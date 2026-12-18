@@ -151,7 +151,7 @@ function AttendancePanel() {
       )}
 
       <Link
-        to="/attendance"
+        to="/employee/attendance"
         className="mt-5 flex items-center justify-between border-t border-line pt-4 text-sm font-semibold text-primary transition hover:text-primary/80"
       >
         {current ? "Open attendance" : "Clock in"}
@@ -301,7 +301,7 @@ function Dashboard() {
                       </dl>
 
                       <Link
-                        to={`/assignments/${jobId(focus.job)}`}
+                        to={`/employee/assignments/${jobId(focus.job)}`}
                         className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary/90 sm:w-auto"
                       >
                         {focusCopy.cta}
@@ -325,7 +325,7 @@ function Dashboard() {
                 <section className="rounded-2xl border border-line bg-surface">
                   <div className="flex items-center justify-between gap-3 p-5 pb-0 sm:px-7 sm:pt-6">
                     <h2 className="font-heading text-base font-bold text-ink">Assignments</h2>
-                    <Link to="/assignments" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80">
+                    <Link to="/employee/assignments" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80">
                       View all
                       <LuArrowRight size={16} />
                     </Link>
@@ -380,7 +380,7 @@ function Dashboard() {
                           return (
                             <li key={jobId(job)}>
                               <Link
-                                to={`/assignments/${jobId(job)}`}
+                                to={`/employee/assignments/${jobId(job)}`}
                                 className="-mx-2 flex items-center gap-4 rounded-lg px-2 py-3.5 transition hover:bg-elevated/50"
                               >
                                 <div className="w-14 shrink-0">

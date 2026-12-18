@@ -176,7 +176,7 @@ function JobRow({ job }) {
     <li className={`${fresh ? "bg-primary/5" : ""} ${declined ? "opacity-70" : ""}`}>
       {/* Whole card opens the job. On phones: time + status on top, then service, customer, address. */}
       <Link
-        to={`/assignments/${job.id}`}
+        to={`/employee/assignments/${job.id}`}
         className={`grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 px-4 py-4 transition-colors hover:bg-elevated active:bg-elevated focus-visible:ring-inset ${focusRing} md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1.4fr)_auto] md:items-center md:gap-x-6`}
       >
         {/* Service and customer */}

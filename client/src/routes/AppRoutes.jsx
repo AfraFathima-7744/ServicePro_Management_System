@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import {
-  BrowserRouter,
+  
   Navigate,
   Routes,
   Route,
@@ -47,7 +47,7 @@ const ScrollToTop = () => {
 
 const AppRoutes = () => {
   return (
-    <BrowserRouter>
+    <>
       <ScrollToTop />
       <Routes>
 
@@ -154,7 +154,7 @@ const AppRoutes = () => {
         <Route path="*" element={<NotFound />} />
 
       </Routes>
-    </BrowserRouter>
+    </>
   );
 };
 

@@ -25,3 +25,35 @@ body {
   min-width: 320px;
   min-height: 100vh;
 }
+
+@theme {
+  --color-page: var(--page-bg);
+  --color-ink: var(--text-ink);
+  --color-muted: var(--text-muted);
+  --color-line: var(--line-color);
+  --color-surface: var(--surface-bg);
+  --color-elevated: var(--elevated-bg);
+  --color-primary: #3478f6;
+  --color-navy: #f1f5f9;
+  --color-teal: #35b9a5;
+}
+
+.employee-portal {
+  --line-color: #cbd5e1;
+  --page-bg: #f1f5f9;
+  --surface-bg: #ffffff;
+  --elevated-bg: #e2e8f0;
+  --text-ink: #142438;
+  --text-muted: #64748b;
+  background: var(--page-bg);
+  color: var(--text-ink);
+}
+
+.dark .employee-portal {
+  --line-color: #293d53;
+  --page-bg: #0b1624;
+  --surface-bg: #142438;
+  --elevated-bg: #1b3048;
+  --text-ink: #f1f5f9;
+  --text-muted: #9aaec2;
+}
