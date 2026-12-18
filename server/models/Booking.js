@@ -79,6 +79,24 @@ bookingSchema.pre("validate", function () {
   }
 });
 
+// Copy the owner and visit details from the quotation and request
+bookingSchema.pre("save", async function () {
+  if (!this.quotation || (this.customer && this.service)) return;
+
+  const quote = await mongoose.model("Quotation").findById(this.quotation).select("request customer service");
+  if (!quote) return;
+  const request = await mongoose
+    .model("ServiceRequest")
+    .findById(quote.request)
+    .select("customer service address preferredDate preferredTime");
+
+  this.customer ||= quote.customer || request?.customer;
+  this.service ||= quote.service || request?.service;
+  this.address ||= request?.address;
+  this.preferredDate ||= request?.preferredDate;
+  this.preferredTime ||= request?.preferredTime;
+});
+
 bookingSchema.set("toJSON", { getters: true });
 
 module.exports = mongoose.model("Booking", bookingSchema);
