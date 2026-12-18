@@ -29,13 +29,25 @@ export const AuthProvider = ({ children }) => {
       .finally(() => setLoading(false));
   }, []);
 
-  const login = async (email, password) => {
-    const res = await api.post("/auth/login", { email, password });
-    localStorage.setItem("token", res.data.token);
-    localStorage.setItem("user", JSON.stringify(res.data.user));
-    setUser(res.data.user);
-    return res.data.user;
-  };
+ const login = async (emailOrUser, password) => {
+  if (emailOrUser && typeof emailOrUser === "object") {
+    localStorage.setItem("user", JSON.stringify(emailOrUser));
+    setUser(emailOrUser);
+    return emailOrUser;
+  }
+  const res = await api.post("/auth/login", { email: emailOrUser, password });
+  localStorage.setItem("token", res.data.token);
+  localStorage.setItem("user", JSON.stringify(res.data.user));
+  setUser(res.data.user);
+  return res.data.user;
+};
+
+const updateUser = (changes) =>
+  setUser((prev) => {
+    const next = { ...prev, ...changes };
+    localStorage.setItem("user", JSON.stringify(next));
+    return next;
+  });
 
   const logout = () => {
     localStorage.removeItem("token");
