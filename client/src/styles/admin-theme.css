@@ -7,7 +7,7 @@
   --toast-border: #e2e8f0;
 }
 
-.dark {
+.dark:has(.admin-shell) {
   color-scheme: dark;
 
   --toast-bg: #1b2740;
@@ -78,17 +78,17 @@
 }
 
 /* White text on coloured buttons must stay white */
-.dark .text-white {
+.dark:has(.admin-shell) .text-white {
   color: #ffffff;
 }
 
 /* Table rows and menu items lighten on hover in dark mode */
-.dark .hover\:bg-slate-50:hover {
+.dark:has(.admin-shell) .hover\:bg-slate-50:hover {
   background-color: #172033;
 }
 
 /* The sidebar and login panel stay dark in both themes */
-.dark .keep-dark {
+.dark:has(.admin-shell) .keep-dark {
   --color-white: #ffffff;
   --color-slate-50: #f8fafc;
   --color-slate-100: #f1f5f9;

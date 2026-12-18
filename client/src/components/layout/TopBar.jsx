@@ -232,7 +232,7 @@ function TopBar() {
 
             {/* Employee profile link */}
             <Link
-              to="/profile"
+              to="/employee/profile"
               aria-label={`Open ${displayName}'s profile`}
               className="flex min-w-0 items-center gap-2 border-l border-line pl-3"
             >

@@ -57,3 +57,72 @@ body {
   --text-ink: #f1f5f9;
   --text-muted: #9aaec2;
 }
+
+.font-heading {
+  font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 50%, #0d9488 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dark .text-gradient {
+  background: linear-gradient(135deg, #60a5fa 0%, #38bdf8 50%, #2dd4bf 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes floatDelay {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(8px); }
+}
+
+.animate-float { animation: floatSlow 5s ease-in-out infinite; }
+.animate-float-delayed { animation: floatDelay 6s ease-in-out infinite; }
+
+.hero-carousel-mask {
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.12) 7%, rgba(0,0,0,0.42) 15%, rgba(0,0,0,0.78) 23%, #000 30%, #000 100%);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.12) 7%, rgba(0,0,0,0.42) 15%, rgba(0,0,0,0.78) 23%, #000 30%, #000 100%);
+}
+
+@media (min-width: 1024px) {
+  .hero-carousel-mask {
+    -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.04) 8%, rgba(0,0,0,0.16) 16%, rgba(0,0,0,0.38) 24%, rgba(0,0,0,0.68) 32%, rgba(0,0,0,0.9) 39%, #000 46%, #000 100%);
+    mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.04) 8%, rgba(0,0,0,0.16) 16%, rgba(0,0,0,0.38) 24%, rgba(0,0,0,0.68) 32%, rgba(0,0,0,0.9) 39%, #000 46%, #000 100%);
+  }
+}
+
+@page {
+  size: A4 portrait;
+  margin: 8mm 10mm;
+}
+
+@media print {
+  nav, footer, aside, .no-print, header { display: none !important; }
+  body, html, #root {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  main { padding: 0 !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; flex: none !important; }
+  .print-invoice-sheet { width: 100% !important; max-width: 100% !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+}
+
+.dark {
+  --toast-bg: #1b2740;
+  --toast-fg: #f1f5f9;
+  --toast-border: #2a3a52;
+}
