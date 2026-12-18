@@ -15,6 +15,8 @@ import { getMyInvoices } from "../../services/invoiceService";
 import PaymentModal from "../../components/customer/PaymentModal";
 import { formatDate, formatMoney, normalizeInvoice } from "../../utils/format";
 
+const ONLINE_PAYMENT_ENABLED = false;
+
 const Invoices = () => {
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -310,7 +312,7 @@ const Invoices = () => {
                     </span>
 
                     <div className="flex items-center gap-2">
-                      {!inv.isPaid && inv.balance > 0 && (
+                      {ONLINE_PAYMENT_ENABLED && !inv.isPaid && inv.balance > 0 && (
                         <button
                           type="button"
                           onClick={() => setPayingInvoice(inv)}

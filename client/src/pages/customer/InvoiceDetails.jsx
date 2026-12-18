@@ -30,6 +30,9 @@ import {
 } from "../../utils/format";
 import logoLight from "../../assets/images/logo-light.png";
 import logoDark from "../../assets/images/logo-dark.png";
+const ONLINE_PAYMENT_ENABLED = false;
+const PDF_DOWNLOAD_ENABLED = false;
+
 
 const InvoiceDetails = () => {
   const { invoiceId } = useParams();
@@ -205,33 +208,35 @@ const InvoiceDetails = () => {
         </Link>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Download PDF Button */}
-          <button
-            type="button"
-            disabled={downloadingPdf}
-            onClick={async () => {
-              if (downloadingPdf) return;
-              setDownloadingPdf(true);
-              try {
-                await downloadInvoicePdf(inv._id, inv.invoiceNo);
-                toast.success("Invoice PDF downloaded.");
-              } catch (err) {
-                toast.error(
-                  err.response?.data?.message || "Failed to download invoice PDF."
-                );
-              } finally {
-                setDownloadingPdf(false);
-              }
-            }}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-blue-600/25 transition hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed active:scale-95 cursor-pointer"
-          >
-            {downloadingPdf ? (
-              <Loader2 size={15} className="animate-spin" />
-            ) : (
-              <Download size={15} />
-            )}
-            <span>{downloadingPdf ? "Generating PDF..." : "Download PDF"}</span>
-          </button>
+         {/* Download PDF Button */}
+{PDF_DOWNLOAD_ENABLED && (
+  <button
+    type="button"
+    disabled={downloadingPdf}
+    onClick={async () => {
+      if (downloadingPdf) return;
+      setDownloadingPdf(true);
+      try {
+        await downloadInvoicePdf(inv._id, inv.invoiceNo);
+        toast.success("Invoice PDF downloaded.");
+      } catch (err) {
+        toast.error(
+          err.response?.data?.message || "Failed to download invoice PDF."
+        );
+      } finally {
+        setDownloadingPdf(false);
+      }
+    }}
+    className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-md shadow-blue-600/25 transition hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed active:scale-95 cursor-pointer"
+  >
+    {downloadingPdf ? (
+      <Loader2 size={15} className="animate-spin" />
+    ) : (
+      <Download size={15} />
+    )}
+    <span>{downloadingPdf ? "Generating PDF..." : "Download PDF"}</span>
+  </button>
+)}
 
           {/* Print Button */}
           <button
@@ -244,7 +249,7 @@ const InvoiceDetails = () => {
           </button>
 
           {/* Pay Online Button */}
-          {!inv.isPaid && inv.balance > 0 && (
+          {ONLINE_PAYMENT_ENABLED && !inv.isPaid && inv.balance > 0 && (
             <button
               type="button"
               onClick={() => setShowPayModal(true)}

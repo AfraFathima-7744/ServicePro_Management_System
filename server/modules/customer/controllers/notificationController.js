@@ -343,7 +343,7 @@ const addInvoiceNotifications = (items, invoices) => {
             : `Invoice Payment Required (${invRef})`,
         message: `${serviceName} — ${formatLkr(inv.balance)} remaining out of ${formatLkr(inv.total)}.`,
         link: `/customer/invoices/${inv._id}`,
-        actionLabel: "Pay Now",
+        actionLabel: "View Invoice",
         statusLabel: inv.status,
         severity: "action",
         createdAt: inv.createdAt || inv.updatedAt,
