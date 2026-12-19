@@ -24,3 +24,9 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.temp
+
+node_modules/
+.env
+*.log
+# Uploaded files never go in Git
+server/uploads/
