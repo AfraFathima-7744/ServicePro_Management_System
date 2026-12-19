@@ -2,6 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const morgan = require("morgan");
+const mongoose = require("mongoose");
 const connectDB = require("./config/db");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
@@ -32,6 +33,21 @@ if (process.env.NODE_ENV === "development") {
 
 app.get("/api/health", (req, res) => {
   res.json({ success: true, message: "ServicePro API is running" });
+});
+
+// Public company details (used by the customer invoice page)
+app.get("/api/contact", async (req, res) => {
+  try {
+    const contact = await mongoose.connection.db
+      .collection("contactdetails")
+      .find({ isActive: { $ne: false } })
+      .sort({ updatedAt: -1, createdAt: -1 })
+      .limit(1)
+      .next();
+    res.json({ success: true, contact: contact || null });
+  } catch (error) {
+    res.json({ success: true, contact: null });
+  }
 });
 
 // Routes — MUST come before notFound/errorHandler

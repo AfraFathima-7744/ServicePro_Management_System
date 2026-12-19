@@ -1,4 +1,5 @@
 const Service = require("../models/Service");
+const Category = require("../models/Category");
 const asyncHandler = require("../utils/asyncHandler");
 
 const fail = (res, code, message) => {
@@ -129,6 +130,27 @@ const buildServicePayload = (body, res) => {
   return p;
 };
 
+// Extra fields the customer pages expect (admin pages keep using `data`)
+const forCustomer = (doc) => {
+  const s = doc.toObject ? doc.toObject() : { ...doc };
+  return {
+    ...s,
+    price: s.price ?? s.basePrice ?? 0,
+    duration: s.duration || s.durationLabel || (s.durationHrs ? `${s.durationHrs} Hours` : "1 - 2 Hours"),
+    image: s.image || s.coverImage || "",
+    isActive: s.status !== "Inactive",
+  };
+};
+
+// @route GET /api/services/categories (public)
+const getServiceCategories = asyncHandler(async (req, res) => {
+  const categories = await Category.find({ status: { $ne: "Inactive" } })
+    .select("_id name")
+    .sort({ name: 1 })
+    .lean();
+  res.json({ success: true, count: categories.length, categories });
+});
+
 // @route GET /api/services (public, Active only)
 const getServices = asyncHandler(async (req, res) => {
   const { category, search } = req.query;
@@ -137,14 +159,15 @@ const getServices = asyncHandler(async (req, res) => {
   if (search) filter.name = { $regex: String(search).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
 
   const services = await Service.find(filter).populate("category", "name").sort({ name: 1 });
-  res.json({ success: true, data: services });
+  const list = services.map(forCustomer);
+  res.json({ success: true, data: services, services: list, count: list.length });
 });
 
 // @route GET /api/services/:id (public)
 const getServiceById = asyncHandler(async (req, res) => {
   const service = await Service.findById(req.params.id).populate("category", "name");
   if (!service || service.status !== "Active") fail(res, 404, "Service not found");
-  res.json({ success: true, data: service });
+  res.json({ success: true, data: service, service: forCustomer(service) });
 });
 
 // @route GET /api/services/admin/all
@@ -187,6 +210,7 @@ const toggleServiceStatus = asyncHandler(async (req, res) => {
 module.exports = {
   getServices,
   getServiceById,
+  getServiceCategories,
   getServicesAdmin,
   createService,
   updateService,
